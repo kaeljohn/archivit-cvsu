@@ -55,11 +55,17 @@ const register = asyncHandler(async (req, res) => {
     verificationTokenExpires: expiresAt,
   });
 
-  await sendVerificationOtpEmail({
-    to: user.email,
-    fullName: user.fullName,
-    otp,
-  });
+  try {
+    await sendVerificationOtpEmail({
+      to: user.email,
+      fullName: user.fullName,
+      otp,
+    });
+  } catch (err) {
+    // Prevent orphaned unverified records when SMTP dispatch fails
+    await User.deleteOne({ _id: user._id });
+    throw err;
+  }
 
   return res
     .status(201)
@@ -142,6 +148,34 @@ const logout = asyncHandler(async (req, res) => {
   return res.status(200).json(new ApiResponse(200, {}, 'Logged out successfully.'));
 });
 
+const resendOtp = asyncHandler(async (req, res) => {
+  const normalizedEmail = String(req.body.email).trim().toLowerCase();
+  const user = await User.findOne({ email: normalizedEmail });
+
+  if (!user) {
+    throw new ApiError(404, 'No account found for that email address.');
+  }
+
+  if (user.isVerified) {
+    return res.status(200).json(new ApiResponse(200, { verified: true }, 'Account is already verified.'));
+  }
+
+  const { otp, otpHash, expiresAt } = generateEmailOtp();
+  user.verificationTokenHash = otpHash;
+  user.verificationTokenExpires = expiresAt;
+  await user.save();
+
+  await sendVerificationOtpEmail({
+    to: user.email,
+    fullName: user.fullName,
+    otp,
+  });
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, { sent: true }, 'A fresh verification OTP has been dispatched.'));
+});
+
 const getCurrentUser = asyncHandler(async (req, res) => {
   return res
     .status(200)
@@ -151,6 +185,7 @@ const getCurrentUser = asyncHandler(async (req, res) => {
 module.exports = {
   register,
   verifyEmail,
+  resendOtp,
   login,
   logout,
   getCurrentUser,

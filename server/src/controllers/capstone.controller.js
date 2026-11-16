@@ -217,6 +217,13 @@ const createCapstone = asyncHandler(async (req, res) => {
     },
   });
 
+  await capstone.validate();
+
+  const existingTitle = await Capstone.exists({ title: capstone.title });
+  if (existingTitle) {
+    throw new ApiError(409, 'A capstone with that title already exists.');
+  }
+
   if (req.file) {
     const uploaded = await uploadManuscriptToVault({
       fileBuffer: req.file.buffer,
@@ -274,6 +281,8 @@ const updateCapstone = asyncHandler(async (req, res) => {
   if (req.body.tags !== undefined) {
     capstone.tags = parseListField(req.body.tags);
   }
+
+  await capstone.validate();
 
   if (req.file) {
     const uploaded = await uploadManuscriptToVault({

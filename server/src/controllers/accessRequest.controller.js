@@ -23,7 +23,7 @@ const createAccessRequest = asyncHandler(async (req, res) => {
     throw new ApiError(400, 'This capstone does not accept manuscript access requests.');
   }
 
-  if (String(capstone.submittedBy._id) === String(req.user._id)) {
+  if (capstone.submittedBy && String(capstone.submittedBy._id) === String(req.user._id)) {
     throw new ApiError(400, 'You are already the submitting author of this capstone.');
   }
 

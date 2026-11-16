@@ -22,6 +22,7 @@
 ## 4. Frontend SPA (`client/`)
 - [[Routes & Auth Guards]] — `AppRoutes.jsx`, `ProtectedRoute.jsx`, `RoleRoute.jsx`, 10 core pages
 - [[API Services & Hooks]] — `axiosInstance.js`, `AuthContext.jsx`, `useAuth`, `useDebounce`, `validators.js`
+- [[UI Design Direction]] — Institutional Archival Ledger aesthetic & anti-"AI slop" guardrails (`docs/design/ui-design-direction.md`)
 
 ## 5. Operations & Delivery
 - [[Milestones & Ownership]] — Team matrix (Tipora, Palines, Pelia, Mendoza) & Week 1–5 roadmap

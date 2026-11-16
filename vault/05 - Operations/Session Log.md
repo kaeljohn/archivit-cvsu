@@ -14,3 +14,10 @@ Parent: [[00 - Home (MOC)]]
   - Implemented `axiosInstance.js` (`withCredentials: true`), API clients, `AuthContext.jsx` + `authStore.js`, route guards (`ProtectedRoute`, `RoleRoute`), `AppRoutes.jsx`, reusable components, and all 10 Week 2 core views.
 - **Topology & Agent Context:**
   - Created root `AGENTS.md` and this Obsidian vault (`vault/`).
+- **Hardening & Test Expansion:**
+  - Added pre-upload Mongoose validation & duplicate-title check in `capstone.controller.js` to prevent orphaned GitHub PDFs.
+  - Added SMTP failure rollback on registration + `POST /api/v1/auth/resend-otp` (and `Resend OTP` UI button in `RegisterPage.jsx`).
+  - Added `?academicYear=` filter support to `getFallbackRequests` in `coordinator.controller.js`.
+  - Added `server/tests/capstone.test.js` covering 3-tier visibility access control and route guards.
+- **UI Design Planning (Next Session Prep):**
+  - Created `docs/design/ui-design-direction.md` and [[UI Design Direction]] defining the *Institutional Archival Ledger* aesthetic (CvSU Green + Warm Paper + Editorial Serif/Mono) and explicit anti-"AI slop" guardrails, referenced in `AGENTS.md`.

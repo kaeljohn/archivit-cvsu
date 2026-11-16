@@ -57,7 +57,16 @@ const verifyCapstone = asyncHandler(async (req, res) => {
 });
 
 const getFallbackRequests = asyncHandler(async (req, res) => {
-  const requests = await AccessRequest.find({ status: ACCESS_REQUEST_STATUSES.PENDING })
+  const filter = { status: ACCESS_REQUEST_STATUSES.PENDING };
+
+  if (req.query.academicYear) {
+    const matchingCapstones = await Capstone.find({
+      academicYear: String(req.query.academicYear).trim(),
+    }).select('_id');
+    filter.capstoneId = { $in: matchingCapstones.map((c) => c._id) };
+  }
+
+  const requests = await AccessRequest.find(filter)
     .sort({ createdAt: 1 })
     .populate('capstoneId', 'title academicYear department submittedBy')
     .populate('requester', 'fullName email universityId department');
