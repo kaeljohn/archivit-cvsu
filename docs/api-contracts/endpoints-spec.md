@@ -1,0 +1,77 @@
+# ArchivIT REST API Contracts (`/api/v1`)
+
+## Standard Response Envelopes
+
+### Success (`ApiResponse`)
+```json
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Operation successful",
+  "data": {}
+}
+```
+
+### Error (`ApiError`)
+```json
+{
+  "success": false,
+  "statusCode": 400,
+  "message": "Validation failed",
+  "errors": [{ "field": "email", "message": "Must be a valid @cvsu.edu.ph email" }]
+}
+```
+
+---
+
+## 1. Health Check
+- `GET /api/v1/health` (Public)
+  - `200 OK`: `{ status: "ok", service: "archivit-server", timestamp }`
+
+---
+
+## 2. Authentication (`/api/v1/auth`)
+
+| Method | Endpoint | Guard | Request Body | Response `data` |
+| :--- | :--- | :--- | :--- | :--- |
+| `POST` | `/auth/register` | Public | `{ fullName, universityId, email, password, department, acceptedTerms }` | `{ user: { _id, fullName, email, universityId, department, role, isVerified } }` |
+| `POST` | `/auth/verify-email` | Public | `{ email, otp }` | `{ verified: true }` |
+| `POST` | `/auth/login` | Public | `{ email, password }` | `{ user }` + sets `HttpOnly` `token` cookie |
+| `POST` | `/auth/logout` | Authenticated | — | `{}` + clears `token` cookie |
+| `GET` | `/auth/me` | Authenticated | — | `{ user }` |
+
+---
+
+## 3. Capstones & Similarity (`/api/v1/capstones`)
+
+| Method | Endpoint | Guard | Payload / Query | Response `data` |
+| :--- | :--- | :--- | :--- | :--- |
+| `POST` | `/capstones/check-similarity` | Verified User | `{ draftTitle, draftAbstract }` | `{ highestScore, matches: [{ capstoneId, title, academicYear, department, similarityPercentage, titleSimilarity, abstractSimilarity }] }` |
+| `GET` | `/capstones` | Verified User | `?keyword=&department=&academicYear=&projectStatus=&verificationStatus=&tags=&page=1&limit=12` | `{ items: [...], pagination: { total, page, limit, totalPages } }` |
+| `GET` | `/capstones/:id` | Verified User | — | `{ capstone, access: { canViewManuscript, canViewRepoUrl, hasPendingRequest } }` |
+| `POST` | `/capstones` | Verified User | `multipart/form-data`: metadata JSON/fields + optional `manuscript` (PDF `<= 15MB`) | `{ capstone }` (`201 Created`) |
+| `PUT` | `/capstones/:id` | Author / Coordinator | `multipart/form-data` or JSON fields + optional `manuscript` PDF | `{ capstone }` |
+| `DELETE` | `/capstones/:id` | Author / Coordinator | — | `{ deletedId }` |
+| `GET` | `/capstones/:id/manuscript` | Authorized Viewer | — | Binary `application/pdf` stream (`Content-Disposition: inline`) |
+
+---
+
+## 4. Access Requests (`/api/v1/access-requests`)
+
+| Method | Endpoint | Guard | Request Body | Response `data` |
+| :--- | :--- | :--- | :--- | :--- |
+| `POST` | `/access-requests` | Verified User | `{ capstoneId, purpose, acceptedNonPlagiarismAgreement }` | `{ accessRequest }` (`201 Created`) |
+| `GET` | `/access-requests/my-incoming` | Verified User (Author) | `?status=Pending` | `{ requests: [...] }` |
+| `GET` | `/access-requests/my-sent` | Verified User | — | `{ requests: [...] }` |
+| `PATCH` | `/access-requests/:requestId` | Author / Coordinator | `{ decision: "Approved" | "Rejected" }` | `{ accessRequest }` |
+
+---
+
+## 5. Coordinator & Faculty Portal (`/api/v1/coordinator`)
+
+| Method | Endpoint | Guard | Payload / Query | Response `data` |
+| :--- | :--- | :--- | :--- | :--- |
+| `GET` | `/coordinator/pending-capstones` | Faculty / Coordinator | `?department=&page=1&limit=20` | `{ items: [...], total }` |
+| `PATCH` | `/coordinator/capstones/:id/verify` | Faculty / Coordinator | `{ verificationStatus: "Verified" | "Rejected" }` | `{ capstone }` |
+| `GET` | `/coordinator/fallback-requests` | Faculty / Coordinator | `?academicYear=` | `{ requests: [...] }` |
+| `PATCH` | `/coordinator/users/:userId/role` | Coordinator | `{ role: "Student" | "Faculty" | "Coordinator" }` | `{ user }` |

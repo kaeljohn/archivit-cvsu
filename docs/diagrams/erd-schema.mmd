@@ -1,0 +1,56 @@
+erDiagram
+    USERS {
+        ObjectId _id PK
+        String fullName
+        String universityId UK
+        String email UK "cvsu.edu.ph regex"
+        Boolean isVerified "default false"
+        String passwordHash "select: false"
+        String department "DIT | DCS | DCE"
+        String role "Student | Faculty | Coordinator"
+        Date acceptedTermsAt "RA 10173 consent"
+        Date createdAt
+        Date updatedAt
+    }
+
+    CAPSTONES {
+        ObjectId _id PK
+        String title UK "text-indexed"
+        String abstract "min 100 chars, text-indexed"
+        String[] authors
+        ObjectId submittedBy FK
+        String adviser
+        String department "DIT | DCS | DCE"
+        String academicYear "YYYY-YYYY"
+        String projectStatus "Proposed | Ongoing | Completed"
+        String[] tags "lowercase keywords"
+        String visibilityMode "ABSTRACT_ONLY | REQUEST_ACCESS | PUBLIC_ARCHIVE"
+        String verificationStatus "Pending | Verified | Rejected"
+        ObjectId verifiedBy FK
+        Object manuscriptStorage "githubFilePath, githubFileSha, fileName (select: false)"
+        String githubRepoUrl "select: false"
+        ObjectId[] approvedViewers FK
+        Object legalAttestation "coAuthorsAndAdviserConsented, privacyPolicyAccepted"
+        Date createdAt
+        Date updatedAt
+    }
+
+    ACCESS_REQUESTS {
+        ObjectId _id PK
+        ObjectId capstoneId FK
+        ObjectId requester FK
+        String purpose "15-500 chars"
+        Boolean acceptedNonPlagiarismAgreement "must be true"
+        ObjectId reviewedBy FK
+        String status "Pending | Approved | Rejected"
+        Date respondedAt
+        Date createdAt
+        Date updatedAt
+    }
+
+    USERS ||--o{ CAPSTONES : "submits (submittedBy)"
+    USERS ||--o{ CAPSTONES : "verifies (verifiedBy)"
+    USERS }o--o{ CAPSTONES : "approvedViewers"
+    USERS ||--o{ ACCESS_REQUESTS : "requests (requester)"
+    USERS ||--o{ ACCESS_REQUESTS : "reviews (reviewedBy)"
+    CAPSTONES ||--o{ ACCESS_REQUESTS : "targets (capstoneId)"

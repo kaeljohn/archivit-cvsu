@@ -1,0 +1,42 @@
+const VISIBILITY_MODES = Object.freeze({
+  ABSTRACT_ONLY: 'ABSTRACT_ONLY',
+  REQUEST_ACCESS: 'REQUEST_ACCESS',
+  PUBLIC_ARCHIVE: 'PUBLIC_ARCHIVE',
+});
+
+const VISIBILITY_MODE_LIST = Object.freeze(Object.values(VISIBILITY_MODES));
+
+const PROJECT_STATUSES = Object.freeze({
+  PROPOSED: 'Proposed',
+  ONGOING: 'Ongoing',
+  COMPLETED: 'Completed',
+});
+
+const PROJECT_STATUS_LIST = Object.freeze(Object.values(PROJECT_STATUSES));
+
+const VERIFICATION_STATUSES = Object.freeze({
+  PENDING: 'Pending',
+  VERIFIED: 'Verified',
+  REJECTED: 'Rejected',
+});
+
+const VERIFICATION_STATUS_LIST = Object.freeze(Object.values(VERIFICATION_STATUSES));
+
+const ACCESS_REQUEST_STATUSES = Object.freeze({
+  PENDING: 'Pending',
+  APPROVED: 'Approved',
+  REJECTED: 'Rejected',
+});
+
+const ACCESS_REQUEST_STATUS_LIST = Object.freeze(Object.values(ACCESS_REQUEST_STATUSES));
+
+module.exports = {
+  VISIBILITY_MODES,
+  VISIBILITY_MODE_LIST,
+  PROJECT_STATUSES,
+  PROJECT_STATUS_LIST,
+  VERIFICATION_STATUSES,
+  VERIFICATION_STATUS_LIST,
+  ACCESS_REQUEST_STATUSES,
+  ACCESS_REQUEST_STATUS_LIST,
+};

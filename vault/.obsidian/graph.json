@@ -1,0 +1,58 @@
+{
+  "collapse-filter": false,
+  "search": "",
+  "showTags": true,
+  "showAttachments": false,
+  "hideUnresolved": false,
+  "showOrphans": true,
+  "collapse-color-groups": false,
+  "colorGroups": [
+    {
+      "query": "path:\"01 - Architecture\"",
+      "color": {
+        "a": 1,
+        "rgb": 3381759
+      }
+    },
+    {
+      "query": "path:\"02 - Data Models\"",
+      "color": {
+        "a": 1,
+        "rgb": 14722848
+      }
+    },
+    {
+      "query": "path:\"03 - Backend API\"",
+      "color": {
+        "a": 1,
+        "rgb": 2407740
+      }
+    },
+    {
+      "query": "path:\"04 - Frontend SPA\"",
+      "color": {
+        "a": 1,
+        "rgb": 10895605
+      }
+    },
+    {
+      "query": "path:\"05 - Operations\"",
+      "color": {
+        "a": 1,
+        "rgb": 15229534
+      }
+    }
+  ],
+  "collapse-display": true,
+  "showArrow": true,
+  "textFadeMultiplier": 0,
+  "nodeSizeMultiplier": 1.1,
+  "lineSizeMultiplier": 1,
+  "collapse-forces": false,
+  "centerStrength": 0.5,
+  "repelStrength": 10,
+  "linkStrength": 1,
+  "linkDistance": 220,
+  "scale": 0.7132754626224416,
+  "close": false
+}
