@@ -11,7 +11,7 @@ For a visual, interconnected map of every subsystem, schema, route, and session 
 - **Monorepo Layout:**
   - `server/` — Node.js + Express (`CommonJS`: `require` / `module.exports`), Mongoose ODM, `@octokit/rest`, `natural`, `string-similarity`, `multer`, `nodemailer`, `express-validator`, Jest + Supertest.
   - `client/` — React 19 + Vite (`ES Modules`), `react-router-dom`, `axios` (`withCredentials: true`), `lucide-react`.
-  - `docs/` — Mermaid diagrams (`docs/diagrams/`) and REST JSON contracts (`docs/api-contracts/endpoints-spec.md`).
+  - `docs/` — Mermaid diagrams (`docs/diagrams/`), REST JSON contracts (`docs/api-contracts/endpoints-spec.md`), and UI design direction (`docs/design/ui-design-direction.md`).
   - `vault/` — Obsidian knowledge vault for architecture topology and session logs.
 - **API Base Path:** All backend routes are mounted under `/api/v1` (`auth`, `capstones`, `access-requests`, `coordinator`, plus `GET /api/v1/health`).
 
@@ -63,7 +63,15 @@ Never relax or bypass these constraints during future edits:
 
 ---
 
-## 5. Updating Topology & Session History
+## 5. Frontend Design & Anti-"AI Slop" Standard
+
+When styling or redesigning `client/`:
+- Follow [`docs/design/ui-design-direction.md`](docs/design/ui-design-direction.md) (*Institutional Archival Ledger* palette in CvSU Forest Green `#164E27`, warm archival paper `#F6F5F0`, serif thesis titles, tabular monospace metrics).
+- Strictly avoid generic AI templates (purple/cyan gradients, neon dark-mode glass cards, fake hero stat counters, or emoji-heavy chrome).
+
+---
+
+## 6. Updating Topology & Session History
 
 When adding new routes, models, services, or frontend pages:
 1. Update the corresponding note in `vault/` and append a brief entry in `vault/05 - Operations/Session Log.md`.

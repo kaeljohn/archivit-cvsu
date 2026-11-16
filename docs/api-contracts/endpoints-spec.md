@@ -36,6 +36,7 @@
 | :--- | :--- | :--- | :--- | :--- |
 | `POST` | `/auth/register` | Public | `{ fullName, universityId, email, password, department, acceptedTerms }` | `{ user: { _id, fullName, email, universityId, department, role, isVerified } }` |
 | `POST` | `/auth/verify-email` | Public | `{ email, otp }` | `{ verified: true }` |
+| `POST` | `/auth/resend-otp` | Public | `{ email }` | `{ sent: true }` |
 | `POST` | `/auth/login` | Public | `{ email, password }` | `{ user }` + sets `HttpOnly` `token` cookie |
 | `POST` | `/auth/logout` | Authenticated | — | `{}` + clears `token` cookie |
 | `GET` | `/auth/me` | Authenticated | — | `{ user }` |

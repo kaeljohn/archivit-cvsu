@@ -10,6 +10,11 @@ export async function verifyEmailOtp(payload) {
   return data;
 }
 
+export async function resendVerificationOtp(payload) {
+  const { data } = await axiosInstance.post('/auth/resend-otp', payload);
+  return data;
+}
+
 export async function loginUser(payload) {
   const { data } = await axiosInstance.post('/auth/login', payload);
   return data;

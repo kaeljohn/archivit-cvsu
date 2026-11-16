@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { registerUser, verifyEmailOtp } from '../api/auth.api';
+import { registerUser, resendVerificationOtp, verifyEmailOtp } from '../api/auth.api';
 import { extractApiError } from '../api/axiosInstance';
 import { DEPARTMENTS } from '../utils/constants';
 import { isValidCvsuEmail } from '../utils/validators';
@@ -70,6 +70,22 @@ export default function RegisterPage() {
       navigate('/login');
     } catch (err) {
       setError(extractApiError(err, 'Invalid or expired verification OTP.'));
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function handleResendOtp() {
+    setError('');
+    setStatusMessage('');
+    setSubmitting(true);
+    try {
+      const res = await resendVerificationOtp({
+        email: form.email.trim().toLowerCase(),
+      });
+      setStatusMessage(res?.message || 'A fresh OTP has been sent to your CvSU email.');
+    } catch (err) {
+      setError(extractApiError(err, 'Unable to resend OTP.'));
     } finally {
       setSubmitting(false);
     }
@@ -177,6 +193,14 @@ export default function RegisterPage() {
             </label>
             <button type="submit" className="btn btn-primary" disabled={submitting}>
               {submitting ? 'Verifying...' : 'Verify Email'}
+            </button>
+            <button
+              type="button"
+              className="btn btn-outline"
+              disabled={submitting}
+              onClick={handleResendOtp}
+            >
+              Resend OTP
             </button>
           </form>
         )}

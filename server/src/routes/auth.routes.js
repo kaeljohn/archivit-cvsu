@@ -46,6 +46,16 @@ router.post(
 );
 
 router.post(
+  '/resend-otp',
+  authRateLimiter,
+  [
+    body('email').trim().toLowerCase().matches(CVSU_EMAIL_REGEX).withMessage('Valid CvSU email required'),
+  ],
+  validateRequest,
+  authController.resendOtp
+);
+
+router.post(
   '/login',
   authRateLimiter,
   [
