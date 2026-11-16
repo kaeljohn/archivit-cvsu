@@ -1,0 +1,15 @@
+{
+  "name": "archivit-cvsu",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ArchivIT: Centralized Capstone Repository, Duplicate-Prevention, and Access-Controlled Archiving Portal for Cavite State University",
+  "scripts": {
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "start:server": "npm --prefix server start",
+    "build:client": "npm --prefix client run build",
+    "test:server": "npm --prefix server test",
+    "seed:coordinators": "npm --prefix server run seed:coordinators",
+    "seed:capstones": "npm --prefix server run seed:capstones"
+  }
+}

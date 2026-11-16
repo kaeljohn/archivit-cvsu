@@ -1,0 +1,28 @@
+flowchart TD
+    User([CvSU Student / Faculty / Coordinator]) --> AuthCheck{Authenticated &<br/>@cvsu.edu.ph Verified?}
+
+    AuthCheck -->|No| Register["POST /api/v1/auth/register<br/>Send OTP via Nodemailer"]
+    Register --> VerifyOTP["POST /api/v1/auth/verify-email<br/>Set isVerified = true"]
+    VerifyOTP --> Login["POST /api/v1/auth/login<br/>Issue HttpOnly JWT Cookie"]
+
+    AuthCheck -->|Yes| Action{Choose Workflow}
+
+    Action -->|Proposal Check| SimCheck["POST /api/v1/capstones/check-similarity<br/>TF-IDF Cosine + Dice Similarity"]
+    SimCheck --> SimResult["Ranked Matches (0% - 100%)"]
+
+    Action -->|Submit Capstone| Upload["POST /api/v1/capstones<br/>Multer Memory (<= 15MB PDF)"]
+    Upload --> GitHubPush["@octokit/rest -> Private GitHub Vault<br/>Store path & SHA (select: false)"]
+    GitHubPush --> Pending["verificationStatus = Pending"]
+    Pending --> CoordReview["PATCH /api/v1/coordinator/capstones/:id/verify<br/>Faculty/Coordinator -> Verified | Rejected"]
+
+    Action -->|Explore Archive| Explorer["GET /api/v1/capstones<br/>Filter: Dept, Year, Status, Tags"]
+    Explorer --> Detail["GET /api/v1/capstones/:id<br/>Check visibilityMode"]
+
+    Detail -->|PUBLIC_ARCHIVE| StreamPDF["GET /api/v1/capstones/:id/manuscript<br/>Stream PDF via Octokit"]
+    Detail -->|ABSTRACT_ONLY| AbstractOnly["Metadata & Abstract Only<br/>(Author / Faculty / Coord can view PDF)"]
+    Detail -->|REQUEST_ACCESS| AccessCheck{Is Author, Faculty,<br/>Coord, or ApprovedViewer?}
+    AccessCheck -->|Yes| StreamPDF
+    AccessCheck -->|No| ReqAccess["POST /api/v1/access-requests<br/>Purpose + Non-Plagiarism Agreement"]
+    ReqAccess --> Approve{Author or Coordinator<br/>Fallback Approval}
+    Approve -->|Approved| AddViewer["Push requester to approvedViewers"]
+    AddViewer --> StreamPDF
