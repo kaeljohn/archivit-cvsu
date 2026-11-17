@@ -11,7 +11,14 @@ const STATUS_TONE_MAP = {
   ABSTRACT_ONLY: 'badge-neutral',
 };
 
+const STATUS_LABEL_MAP = {
+  PUBLIC_ARCHIVE: 'Public Archive',
+  REQUEST_ACCESS: 'Request Access',
+  ABSTRACT_ONLY: 'Abstract Only',
+};
+
 export function StatusBadge({ value, label }) {
   const tone = STATUS_TONE_MAP[value] || 'badge-neutral';
-  return <span className={`badge ${tone}`}>{label || value}</span>;
+  const displayLabel = label || STATUS_LABEL_MAP[value] || value;
+  return <span className={`badge ${tone}`}>{displayLabel}</span>;
 }

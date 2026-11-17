@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { AlertCircle, Send } from 'lucide-react';
 import { createAccessRequest } from '../api/accessRequest.api';
 import { extractApiError } from '../api/axiosInstance';
 
@@ -43,11 +44,25 @@ export function AccessRequestForm({ capstoneId, onSubmitted }) {
 
   return (
     <form className="card form-stack" onSubmit={handleSubmit}>
-      <h4>Request Full Manuscript Access</h4>
-      {error && <div className="alert alert-error">{error}</div>}
+      <div>
+        <h4 className="section-subtitle">Request Full Manuscript Access</h4>
+        <p className="muted text-sm">
+          Your request is logged and routed to the capstone author and CEIT coordinator.
+        </p>
+      </div>
+
+      {error && (
+        <div className="alert alert-error" role="alert">
+          <AlertCircle size={16} aria-hidden="true" />
+          <span>{error}</span>
+        </div>
+      )}
 
       <label className="field">
-        <span>Academic Purpose (15–500 characters)</span>
+        <span className="field-label-row">
+          <span>Academic Purpose (15–500 characters)</span>
+          <span className="field-hint mono-metric">{purpose.trim().length}/500</span>
+        </span>
         <textarea
           rows={3}
           value={purpose}
@@ -71,9 +86,12 @@ export function AccessRequestForm({ capstoneId, onSubmitted }) {
         </span>
       </label>
 
-      <button type="submit" className="btn btn-primary" disabled={submitting}>
-        {submitting ? 'Submitting Request...' : 'Send Access Request'}
-      </button>
+      <div>
+        <button type="submit" className="btn btn-primary" disabled={submitting}>
+          <Send size={15} aria-hidden="true" />
+          <span>{submitting ? 'Submitting Request...' : 'Send Access Request'}</span>
+        </button>
+      </div>
     </form>
   );
 }

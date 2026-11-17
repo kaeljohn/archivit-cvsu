@@ -1,72 +1,106 @@
-import { Link, useNavigate } from 'react-router-dom';
-import { BookOpen, FileCheck2, FolderKanban, LogOut, PlusCircle, ShieldCheck } from 'lucide-react';
+import { useState } from 'react';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
+import {
+  FileCheck2,
+  FolderKanban,
+  Library,
+  LogOut,
+  Menu,
+  PlusCircle,
+  ShieldCheck,
+  X,
+} from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { ROLES } from '../utils/constants';
 
 export function Navbar() {
   const { user, isAuthenticated, logout } = useAuth();
   const navigate = useNavigate();
+  const [menuOpen, setMenuOpen] = useState(false);
 
   const isStaff = user && (user.role === ROLES.FACULTY || user.role === ROLES.COORDINATOR);
 
   async function handleLogout() {
+    setMenuOpen(false);
     await logout();
     navigate('/login');
   }
 
+  function closeMenu() {
+    setMenuOpen(false);
+  }
+
   return (
     <header className="navbar">
-      <div className="container navbar-inner">
-        <Link to="/" className="brand">
-          <BookOpen size={20} />
-          <span>ArchivIT CvSU</span>
+      <div className="navbar-inner">
+        <Link to="/" className="brand" onClick={closeMenu}>
+          <img
+            src="/cvsu-seal.png"
+            alt=""
+            className="brand-seal-img"
+            width="24"
+            height="24"
+            aria-hidden="true"
+          />
+          <span className="brand-name">ArchivIT</span>
         </Link>
 
-        <nav className="nav-links">
-          {isAuthenticated ? (
-            <>
-              <Link to="/" className="nav-link">
-                Archive Explorer
-              </Link>
-              <Link to="/checker" className="nav-link">
-                <FileCheck2 size={16} />
+        {isAuthenticated && (
+          <>
+            <button
+              type="button"
+              className="nav-toggle"
+              aria-expanded={menuOpen}
+              aria-controls="primary-navigation"
+              aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              onClick={() => setMenuOpen((prev) => !prev)}
+            >
+              {menuOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
+            </button>
+
+            <nav
+              id="primary-navigation"
+              aria-label="Primary navigation"
+              className={`nav-links${menuOpen ? ' is-open' : ''}`}
+            >
+              <NavLink to="/" end className="nav-link" onClick={closeMenu}>
+                <Library size={15} aria-hidden="true" />
+                <span>Archive Explorer</span>
+              </NavLink>
+              <NavLink to="/checker" className="nav-link" onClick={closeMenu}>
+                <FileCheck2 size={15} aria-hidden="true" />
                 <span>Duplicate Checker</span>
-              </Link>
-              <Link to="/submit" className="nav-link">
-                <PlusCircle size={16} />
+              </NavLink>
+              <NavLink to="/submit" className="nav-link" onClick={closeMenu}>
+                <PlusCircle size={15} aria-hidden="true" />
                 <span>Submit Capstone</span>
-              </Link>
-              <Link to="/my-projects" className="nav-link">
-                <FolderKanban size={16} />
+              </NavLink>
+              <NavLink to="/my-projects" className="nav-link" onClick={closeMenu}>
+                <FolderKanban size={15} aria-hidden="true" />
                 <span>My Projects</span>
-              </Link>
+              </NavLink>
               {isStaff && (
-                <Link to="/coordinator-dash" className="nav-link">
-                  <ShieldCheck size={16} />
+                <NavLink to="/coordinator-dash" className="nav-link" onClick={closeMenu}>
+                  <ShieldCheck size={15} aria-hidden="true" />
                   <span>Coordinator Portal</span>
-                </Link>
+                </NavLink>
               )}
+
               <div className="nav-user">
-                <span className="user-pill">
-                  {user.fullName} ({user.role})
-                </span>
+                <div className="user-identity">
+                  <span className="user-name" title={user.fullName}>
+                    {user.fullName}
+                  </span>
+                  <span className="role-tag">{user.role}</span>
+                </div>
                 <button type="button" className="btn btn-outline btn-sm" onClick={handleLogout}>
-                  <LogOut size={14} />
+                  <LogOut size={14} aria-hidden="true" />
                   <span>Logout</span>
                 </button>
               </div>
-            </>
-          ) : (
-            <>
-              <Link to="/login" className="nav-link">
-                Login
-              </Link>
-              <Link to="/register" className="btn btn-primary btn-sm">
-                Register (@cvsu.edu.ph)
-              </Link>
-            </>
-          )}
-        </nav>
+            </nav>
+          </>
+        )}
       </div>
     </header>
   );

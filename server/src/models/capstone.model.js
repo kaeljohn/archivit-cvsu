@@ -98,6 +98,12 @@ const capstoneSchema = new mongoose.Schema(
         default: null,
       },
     },
+    previewPageLimit: {
+      type: Number,
+      default: 5,
+      min: [1, 'Preview page limit must be at least 1'],
+      max: [15, 'Preview page limit cannot exceed 15'],
+    },
     githubRepoUrl: {
       type: String,
       select: false,

@@ -1,3 +1,4 @@
+const { PDFDocument } = require('pdf-lib');
 const Capstone = require('../models/capstone.model');
 const AccessRequest = require('../models/accessRequest.model');
 const ApiError = require('../utils/ApiError');
@@ -73,6 +74,35 @@ const parseListField = (value) => {
 };
 
 const parseBoolean = (val) => val === true || val === 'true';
+
+const parsePreviewPageLimit = (val) => {
+  if (val === undefined || val === null || val === '') return undefined;
+  const parsed = Number.parseInt(val, 10);
+  if (Number.isNaN(parsed)) return undefined;
+  return Math.min(15, Math.max(1, parsed));
+};
+
+/**
+ * Slices a PDF buffer down to the first `maxPages` pages (front page through abstract)
+ * so restricted manuscripts never expose full-text chapters over the wire.
+ */
+async function slicePdfPreview(pdfBuffer, maxPages = 5) {
+  const sourceDoc = await PDFDocument.load(pdfBuffer);
+  const totalPages = sourceDoc.getPageCount();
+  const limit = Math.min(totalPages, Math.max(1, maxPages));
+  if (limit >= totalPages) {
+    return pdfBuffer;
+  }
+
+  const previewDoc = await PDFDocument.create();
+  const indices = Array.from({ length: limit }, (_, idx) => idx);
+  const copiedPages = await previewDoc.copyPages(sourceDoc, indices);
+  for (const page of copiedPages) {
+    previewDoc.addPage(page);
+  }
+  const bytes = await previewDoc.save();
+  return Buffer.from(bytes);
+}
 
 const listCapstones = asyncHandler(async (req, res) => {
   const {
@@ -194,10 +224,13 @@ const createCapstone = asyncHandler(async (req, res) => {
     projectStatus,
     tags,
     visibilityMode,
+    previewPageLimit,
     githubRepoUrl,
     coAuthorsAndAdviserConsented,
     privacyPolicyAccepted,
   } = req.body;
+
+  const parsedPreviewLimit = parsePreviewPageLimit(previewPageLimit);
 
   const capstone = new Capstone({
     title,
@@ -210,6 +243,7 @@ const createCapstone = asyncHandler(async (req, res) => {
     projectStatus,
     tags: parseListField(tags),
     visibilityMode,
+    ...(parsedPreviewLimit !== undefined ? { previewPageLimit: parsedPreviewLimit } : {}),
     githubRepoUrl: githubRepoUrl || null,
     legalAttestation: {
       coAuthorsAndAdviserConsented: parseBoolean(coAuthorsAndAdviserConsented),
@@ -281,6 +315,10 @@ const updateCapstone = asyncHandler(async (req, res) => {
   if (req.body.tags !== undefined) {
     capstone.tags = parseListField(req.body.tags);
   }
+  const parsedPreviewLimit = parsePreviewPageLimit(req.body.previewPageLimit);
+  if (parsedPreviewLimit !== undefined) {
+    capstone.previewPageLimit = parsedPreviewLimit;
+  }
 
   await capstone.validate();
 
@@ -341,11 +379,22 @@ const streamManuscript = asyncHandler(async (req, res) => {
     throw new ApiError(404, 'Capstone project not found.');
   }
 
-  if (!canAccessManuscript(capstone, req.user)) {
+  const wantsPreview = req.query.preview === 'true';
+  const hasFullAccess = canAccessManuscript(capstone, req.user);
+  const canPreviewFrontMatter =
+    wantsPreview &&
+    req.user &&
+    req.user.isVerified &&
+    (hasFullAccess || capstone.verificationStatus === VERIFICATION_STATUSES.VERIFIED);
+
+  if (!hasFullAccess && !canPreviewFrontMatter) {
     throw new ApiError(403, 'You are not authorized to view this manuscript.');
   }
 
-  const pdfBuffer = await fetchManuscriptBuffer(capstone.manuscriptStorage || {});
+  let pdfBuffer = await fetchManuscriptBuffer(capstone.manuscriptStorage || {});
+  if (wantsPreview) {
+    pdfBuffer = await slicePdfPreview(pdfBuffer, capstone.previewPageLimit || 5);
+  }
   const fileName = capstone.manuscriptStorage?.fileName || 'manuscript.pdf';
 
   res.setHeader('Content-Type', 'application/pdf');
@@ -362,4 +411,5 @@ module.exports = {
   deleteCapstone,
   streamManuscript,
   canAccessManuscript,
+  slicePdfPreview,
 };

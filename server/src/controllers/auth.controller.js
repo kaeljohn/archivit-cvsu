@@ -116,13 +116,19 @@ const verifyEmail = asyncHandler(async (req, res) => {
     .json(new ApiResponse(200, { verified: true }, 'Email verified successfully. You may now log in.'));
 });
 
-const login = asyncHandler(async (req, res) => {
-  const { email, password } = req.body;
-  const normalizedEmail = String(email).trim().toLowerCase();
+const escapeRegex = (str) => String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-  const user = await User.findOne({ email: normalizedEmail }).select('+passwordHash');
+const login = asyncHandler(async (req, res) => {
+  const { identifier, email, password } = req.body;
+  const rawIdentifier = String(identifier ?? email ?? '').trim();
+
+  const query = rawIdentifier.includes('@')
+    ? { email: rawIdentifier.toLowerCase() }
+    : { universityId: new RegExp(`^${escapeRegex(rawIdentifier)}$`, 'i') };
+
+  const user = await User.findOne(query).select('+passwordHash');
   if (!user || !(await user.comparePassword(password))) {
-    throw new ApiError(401, 'Invalid CvSU email or password.');
+    throw new ApiError(401, 'Invalid CvSU email/university ID or password.');
   }
 
   if (!user.isVerified) {

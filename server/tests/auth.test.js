@@ -63,4 +63,20 @@ describe('CvSU Domain Validation, RBAC Middleware & API Health', () => {
     expect(res.statusCode).toBe(400);
     expect(res.body.success).toBe(false);
   });
+
+  test('Login validation rejects non-@cvsu.edu.ph emails and malformed IDs with 400', async () => {
+    const externalEmailRes = await request(app).post('/api/v1/auth/login').send({
+      identifier: 'student@gmail.com',
+      password: 'Password123',
+    });
+    expect(externalEmailRes.statusCode).toBe(400);
+    expect(externalEmailRes.body.success).toBe(false);
+
+    const shortIdRes = await request(app).post('/api/v1/auth/login').send({
+      identifier: '12',
+      password: 'Password123',
+    });
+    expect(shortIdRes.statusCode).toBe(400);
+    expect(shortIdRes.body.success).toBe(false);
+  });
 });

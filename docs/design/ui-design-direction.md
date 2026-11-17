@@ -60,10 +60,10 @@ ArchivIT should evoke a modern university digital library (inspired by instituti
 
 ---
 
-## 4. Implementation Checklist for Next Session
+## 4. Implementation Checklist (Completed 2026-11-17)
 
-- [ ] Load `Source Serif 4` / `Plus Jakarta Sans` / `IBM Plex Mono` (or local fallback stack) in `client/index.html` and define CSS custom properties in `client/src/index.css`.
-- [ ] Decide whether to keep pure semantic CSS tokens in `client/src/` or adopt Tailwind CSS v4 with these exact archival tokens (keeping bundle lean).
-- [ ] Build responsive navigation (mobile menu drawer, active route indicator, role badge).
-- [ ] Add accessible focus-visible outlines, keyboard-navigable filter controls, skeleton/empty states, and toast/inline feedback across every route.
-- [ ] Verify `npm --prefix client run lint` and `npm --prefix client run build` after visual refactor.
+- [x] Load `Source Serif 4` / `Plus Jakarta Sans` / `IBM Plex Mono` (or local fallback stack) in `client/index.html` and define CSS custom properties in `client/src/styles/tokens.css` (imported by `client/src/index.css`).
+- [x] Decided on pure semantic CSS tokens + modular CSS (`tokens.css`, `components.css`, `pages.css`) in `client/src/` (keeping bundle lean with zero extra dependencies).
+- [x] Build responsive navigation (mobile menu drawer, active route indicator, role badge).
+- [x] Add accessible focus-visible outlines, keyboard-navigable filter controls, skeleton/empty states, and inline feedback across every route.
+- [x] Verify `npm --prefix client run lint` and `npm --prefix client run build` after visual refactor.

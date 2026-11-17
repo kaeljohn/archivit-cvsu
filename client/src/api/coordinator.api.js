@@ -12,8 +12,8 @@ export async function verifyCapstoneSubmission(id, verificationStatus) {
   return data;
 }
 
-export async function fetchFallbackRequests() {
-  const { data } = await axiosInstance.get('/coordinator/fallback-requests');
+export async function fetchFallbackRequests(params = {}) {
+  const { data } = await axiosInstance.get('/coordinator/fallback-requests', { params });
   return data;
 }
 

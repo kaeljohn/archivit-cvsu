@@ -31,3 +31,6 @@ Thumbs.db
 # Obsidian personal workspace state (keep vault notes & graph config tracked)
 vault/.obsidian/workspace.json
 vault/.obsidian/workspace-mobile.json
+
+# Local agent skills
+.agents/
