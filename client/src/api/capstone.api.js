@@ -34,7 +34,15 @@ export async function checkProposalSimilarity(payload) {
   return data;
 }
 
-export function getManuscriptStreamUrl(id) {
+export function getManuscriptStreamUrl(id, { preview = false } = {}) {
   const baseUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
-  return `${baseUrl}/capstones/${id}/manuscript`;
+  return `${baseUrl}/capstones/${id}/manuscript${preview ? '?preview=true' : ''}`;
+}
+
+export async function fetchManuscriptArrayBuffer(id, { preview = false } = {}) {
+  const { data } = await axiosInstance.get(`/capstones/${id}/manuscript`, {
+    params: preview ? { preview: 'true' } : undefined,
+    responseType: 'arraybuffer',
+  });
+  return data;
 }

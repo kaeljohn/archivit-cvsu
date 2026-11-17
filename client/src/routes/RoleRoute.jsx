@@ -5,7 +5,14 @@ export function RoleRoute({ allowedRoles = [] }) {
   const { user, loading } = useAuth();
 
   if (loading) {
-    return <div className="container">Verifying role permissions...</div>;
+    return (
+      <div className="container page-stack">
+        <div className="card page-stack" aria-busy="true">
+          <div className="skeleton-block skeleton-line-sm" />
+          <div className="skeleton-block skeleton-panel" />
+        </div>
+      </div>
+    );
   }
 
   if (!user || !allowedRoles.includes(user.role)) {

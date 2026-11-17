@@ -37,7 +37,7 @@
 | `POST` | `/auth/register` | Public | `{ fullName, universityId, email, password, department, acceptedTerms }` | `{ user: { _id, fullName, email, universityId, department, role, isVerified } }` |
 | `POST` | `/auth/verify-email` | Public | `{ email, otp }` | `{ verified: true }` |
 | `POST` | `/auth/resend-otp` | Public | `{ email }` | `{ sent: true }` |
-| `POST` | `/auth/login` | Public | `{ email, password }` | `{ user }` + sets `HttpOnly` `token` cookie |
+| `POST` | `/auth/login` | Public | `{ identifier, password }` (`identifier`: `@cvsu.edu.ph` email or `universityId`; legacy `{ email, password }` also accepted) | `{ user }` + sets `HttpOnly` `token` cookie |
 | `POST` | `/auth/logout` | Authenticated | — | `{}` + clears `token` cookie |
 | `GET` | `/auth/me` | Authenticated | — | `{ user }` |
 
@@ -50,10 +50,10 @@
 | `POST` | `/capstones/check-similarity` | Verified User | `{ draftTitle, draftAbstract }` | `{ highestScore, matches: [{ capstoneId, title, academicYear, department, similarityPercentage, titleSimilarity, abstractSimilarity }] }` |
 | `GET` | `/capstones` | Verified User | `?keyword=&department=&academicYear=&projectStatus=&verificationStatus=&tags=&page=1&limit=12` | `{ items: [...], pagination: { total, page, limit, totalPages } }` |
 | `GET` | `/capstones/:id` | Verified User | — | `{ capstone, access: { canViewManuscript, canViewRepoUrl, hasPendingRequest } }` |
-| `POST` | `/capstones` | Verified User | `multipart/form-data`: metadata JSON/fields + optional `manuscript` (PDF `<= 15MB`) | `{ capstone }` (`201 Created`) |
-| `PUT` | `/capstones/:id` | Author / Coordinator | `multipart/form-data` or JSON fields + optional `manuscript` PDF | `{ capstone }` |
+| `POST` | `/capstones` | Verified User | `multipart/form-data`: metadata fields (including optional `previewPageLimit` `1..15`) + optional `manuscript` (PDF `<= 15MB`) | `{ capstone }` (`201 Created`) |
+| `PUT` | `/capstones/:id` | Author / Coordinator | `multipart/form-data` or JSON fields (including optional `previewPageLimit`) + optional `manuscript` PDF | `{ capstone }` |
 | `DELETE` | `/capstones/:id` | Author / Coordinator | — | `{ deletedId }` |
-| `GET` | `/capstones/:id/manuscript` | Authorized Viewer | — | Binary `application/pdf` stream (`Content-Disposition: inline`) |
+| `GET` | `/capstones/:id/manuscript` | Verified / Authorized Viewer | `?preview=true` (optional; returns front pages `1..previewPageLimit` for verified restricted studies) | Binary `application/pdf` stream (`Content-Disposition: inline`) |
 
 ---
 

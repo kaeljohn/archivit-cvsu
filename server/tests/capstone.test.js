@@ -1,5 +1,6 @@
 const request = require('supertest');
-const { canAccessManuscript } = require('../src/controllers/capstone.controller');
+const { PDFDocument } = require('pdf-lib');
+const { canAccessManuscript, slicePdfPreview } = require('../src/controllers/capstone.controller');
 const { ROLES } = require('../src/constants/roles.constants');
 const { VISIBILITY_MODES, VERIFICATION_STATUSES } = require('../src/constants/capstone.constants');
 
@@ -80,5 +81,20 @@ describe('Route Guards & Validation Smoke Checks', () => {
   test('POST /api/v1/access-requests rejects unauthenticated request with 401', async () => {
     const res = await request(app).post('/api/v1/access-requests').send({});
     expect(res.statusCode).toBe(401);
+  });
+});
+
+describe('PDF Front-Matter Preview Truncation', () => {
+  test('slicePdfPreview truncates a multi-page PDF to the configured preview page limit', async () => {
+    const doc = await PDFDocument.create();
+    for (let i = 0; i < 8; i += 1) {
+      doc.addPage();
+    }
+    const fullBuffer = Buffer.from(await doc.save());
+
+    const previewBuffer = await slicePdfPreview(fullBuffer, 4);
+    const parsedPreview = await PDFDocument.load(previewBuffer);
+
+    expect(parsedPreview.getPageCount()).toBe(4);
   });
 });

@@ -55,11 +55,26 @@ router.post(
   authController.resendOtp
 );
 
+const UNIVERSITY_ID_REGEX = /^[a-zA-Z0-9._-]{4,32}$/;
+
 router.post(
   '/login',
   authRateLimiter,
   [
-    body('email').trim().toLowerCase().matches(CVSU_EMAIL_REGEX).withMessage('Valid CvSU email required'),
+    body().custom((_, { req }) => {
+      const raw = String(req.body.identifier ?? req.body.email ?? '').trim();
+      if (!raw) {
+        throw new Error('CvSU email or university ID is required');
+      }
+      if (raw.includes('@')) {
+        if (!CVSU_EMAIL_REGEX.test(raw.toLowerCase())) {
+          throw new Error('Must be a valid @cvsu.edu.ph email address');
+        }
+      } else if (!UNIVERSITY_ID_REGEX.test(raw)) {
+        throw new Error('Enter a valid University/Student ID or @cvsu.edu.ph email');
+      }
+      return true;
+    }),
     body('password').notEmpty().withMessage('Password is required'),
   ],
   validateRequest,

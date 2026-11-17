@@ -1,0 +1,713 @@
+/* ==========================================================================
+   ArchivIT — Page-Specific Layout Blueprints
+   ========================================================================== */
+
+/* 1. Archive Explorer — Library Catalog + Faceted Filter Rail */
+.explorer-layout {
+  display: grid;
+  grid-template-columns: 270px minmax(0, 1fr);
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.filter-rail {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  box-shadow: var(--shadow-sheet);
+  position: sticky;
+  top: 74px;
+}
+
+.filter-rail-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: var(--space-3);
+  margin-bottom: var(--space-3);
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.filter-rail-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+  margin: 0;
+}
+
+.mobile-filter-bar {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.catalog-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 0.65rem 0.95rem;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  font-size: 0.85rem;
+  color: var(--ink-secondary);
+}
+
+.catalog-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: var(--space-4);
+}
+
+@media (max-width: 960px) {
+  .explorer-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .mobile-filter-bar {
+    display: flex;
+  }
+
+  .filter-rail {
+    position: static;
+    display: none;
+  }
+
+  .filter-rail.is-open {
+    display: block;
+  }
+
+  .catalog-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* 2. Proposal Duplicate Checker — Split-Pane Workspace */
+.checker-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.threshold-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  padding: 0.7rem 0.9rem;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  font-size: 0.8rem;
+  color: var(--ink-secondary);
+}
+
+.threshold-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.threshold-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.threshold-dot.low {
+  background: #16a34a;
+}
+
+.threshold-dot.med {
+  background: #d97706;
+}
+
+.threshold-dot.high {
+  background: #dc2626;
+}
+
+@media (max-width: 960px) {
+  .checker-workspace {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* 3. Capstone Detail — Scholarly Paper Dossier */
+.breadcrumb-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.dossier-sheet {
+  padding: var(--space-6);
+}
+
+.dossier-institutional-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.dossier-seal-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.dossier-seal {
+  display: block;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.dossier-title {
+  font-family: var(--font-serif);
+  font-size: clamp(1.45rem, 2.6vw, 2rem);
+  font-weight: 700;
+  line-height: 1.24;
+  letter-spacing: -0.015em;
+  margin: 0;
+}
+
+.bibliographic-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: var(--space-3) var(--space-5);
+  padding: var(--space-4);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  margin: 0;
+}
+
+.bib-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.bib-item dt {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-muted);
+}
+
+.bib-item dd {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.dossier-abstract {
+  max-width: 68ch;
+  font-size: 1rem;
+  line-height: 1.72;
+  color: var(--ink-primary);
+  margin: 0;
+}
+
+.governance-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-subtle);
+}
+
+.governance-banner.tier-public {
+  background: var(--cvsu-green-soft);
+  border-color: var(--cvsu-green-border);
+  color: var(--cvsu-green);
+}
+
+.governance-banner.tier-request {
+  background: var(--cvsu-brass-soft);
+  border-color: #e7d39c;
+  color: var(--cvsu-brass-ink);
+}
+
+.governance-banner.tier-abstract {
+  background: var(--bg-subtle);
+  border-color: var(--border-strong);
+  color: var(--ink-secondary);
+}
+
+/* 4. Submit / Edit Capstone — Numbered Editorial Form */
+.form-section-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.section-heading h2 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.18rem;
+  font-weight: 600;
+}
+
+.file-dropzone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: var(--space-5);
+  border: 1.5px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--bg-canvas);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.file-dropzone:hover,
+.file-dropzone.is-dragging {
+  border-color: var(--cvsu-green);
+  background: var(--cvsu-green-soft);
+}
+
+.file-dropzone input[type='file'] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.preview-boundary-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 0.65rem 0.9rem;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  font-size: 0.85rem;
+}
+
+.stepper-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+/* 5. Author Dashboard & Coordinator Portal — Operational Queues */
+.filter-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.filter-tab {
+  padding: 0.35rem 0.72rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-canvas);
+  color: var(--ink-secondary);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), color var(--transition-fast),
+    border-color var(--transition-fast), transform 100ms var(--ease-out-quart);
+}
+
+.filter-tab:active {
+  transform: scale(0.97);
+}
+
+.filter-tab:hover {
+  background: var(--bg-subtle);
+}
+
+.filter-tab.is-active {
+  background: var(--cvsu-green);
+  color: #ffffff;
+  border-color: var(--cvsu-green);
+}
+
+.queue-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.queue-header h2 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+}
+
+/* 6. Auth & Legal Views */
+.auth-page-wrap {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-2) 0;
+}
+
+.auth-split-shell {
+  width: 100%;
+  max-width: 1020px;
+  min-height: 640px;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sheet);
+  overflow: hidden;
+  margin: 0 auto;
+  transition: min-height 240ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.auth-brand-panel {
+  position: relative;
+  overflow: hidden;
+  background-color: #164e27;
+  background-image:
+    linear-gradient(
+      165deg,
+      rgba(16, 59, 29, 0.86) 0%,
+      rgba(22, 78, 39, 0.78) 50%,
+      rgba(11, 41, 20, 0.92) 100%
+    ),
+    url('/cvsu-campus.jpg');
+  background-size: cover;
+  background-position: center;
+  color: #f6f5f0;
+  padding: var(--space-8) var(--space-6);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-6);
+}
+
+.auth-brand-panel::after {
+  content: '';
+  position: absolute;
+  inset: -40%;
+  background: linear-gradient(
+    115deg,
+    transparent 34%,
+    rgba(255, 255, 255, 0.11) 47%,
+    rgba(230, 198, 119, 0.14) 51%,
+    transparent 64%
+  );
+  transform: translateX(-65%) rotate(6deg);
+  animation: campusSlowShimmer 9.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.auth-brand-top,
+.auth-scope-note {
+  position: relative;
+  z-index: 1;
+}
+
+.auth-brand-panel code {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.26);
+  color: #ffffff;
+}
+
+@keyframes campusSlowShimmer {
+  0%,
+  15% {
+    transform: translateX(-65%) rotate(6deg);
+  }
+  65%,
+  100% {
+    transform: translateX(65%) rotate(6deg);
+  }
+}
+
+.auth-brand-top {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.auth-seal-frame {
+  width: 98px;
+  height: 98px;
+  border-radius: 50%;
+  background: #faf9f4;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 6px 18px rgba(10, 26, 15, 0.28);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+}
+
+.auth-seal-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.auth-panel-title {
+  font-family: var(--font-serif);
+  font-size: 1.55rem;
+  font-weight: 700;
+  line-height: 1.24;
+  color: #ffffff;
+  margin: 0 0 0.55rem;
+}
+
+.auth-panel-desc {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: rgba(246, 245, 240, 0.86);
+}
+
+.auth-scope-note {
+  margin: 0;
+  padding-top: var(--space-4);
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  font-size: 0.82rem;
+  line-height: 1.55;
+  color: rgba(246, 245, 240, 0.78);
+}
+
+.auth-form-panel {
+  padding: var(--space-6) var(--space-8);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.auth-mode-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.35rem;
+  padding: 0.28rem;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+}
+
+.auth-mode-tab {
+  text-align: center;
+  padding: 0.45rem 0.75rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  text-decoration: none;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.auth-mode-tab:hover {
+  text-decoration: none;
+  color: var(--ink-primary);
+}
+
+.auth-mode-tab.active {
+  background: var(--bg-surface);
+  color: var(--cvsu-green);
+  box-shadow: 0 1px 2px rgba(22, 29, 23, 0.08);
+}
+
+.auth-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  flex: 1;
+  justify-content: center;
+  animation: authBodySettle 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+@keyframes authBodySettle {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.auth-container {
+  max-width: 500px;
+  margin: var(--space-4) auto 0;
+}
+
+.auth-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.auth-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.auth-header h1 {
+  font-family: var(--font-serif);
+  font-size: 1.55rem;
+  margin: 0;
+}
+
+.password-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.password-input-wrap input {
+  padding-right: 2.5rem;
+}
+
+.password-toggle-btn {
+  position: absolute;
+  right: 0.45rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+
+.password-toggle-btn:hover {
+  color: var(--ink-primary);
+  background: var(--bg-subtle);
+}
+
+@media (max-width: 900px) {
+  .auth-split-shell {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+
+  .auth-brand-panel {
+    padding: var(--space-5);
+    gap: var(--space-4);
+  }
+
+  .auth-brand-top {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-4);
+  }
+
+  .auth-seal-frame {
+    width: 68px;
+    height: 68px;
+    flex-shrink: 0;
+  }
+
+  .auth-panel-title {
+    font-size: 1.22rem;
+  }
+
+  .auth-scope-note {
+    display: none;
+  }
+
+  .auth-form-panel {
+    padding: var(--space-5);
+  }
+}
+
+.auth-footer {
+  margin: 0;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border-hairline);
+  font-size: 0.88rem;
+  color: var(--ink-muted);
+}
+
+.step-indicator {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.step-pill {
+  padding: 0.42rem 0.65rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-subtle);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+.step-pill.is-active {
+  background: var(--cvsu-green-soft);
+  border-color: var(--cvsu-green-border);
+  color: var(--cvsu-green);
+  font-weight: 600;
+}
+
+.legal-dossier {
+  max-width: 78ch;
+  padding: var(--space-6);
+}
+
+.legal-dossier h1 {
+  font-family: var(--font-serif);
+  font-size: 1.65rem;
+  margin-bottom: 0.5rem;
+}
+
+.legal-dossier h2,
+.legal-dossier h3 {
+  font-family: var(--font-serif);
+  margin: var(--space-4) 0 0.4rem;
+}
+
+.legal-dossier p {
+  margin: 0;
+  line-height: 1.7;
+  color: var(--ink-secondary);
+}

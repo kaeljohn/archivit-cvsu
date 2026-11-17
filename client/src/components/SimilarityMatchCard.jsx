@@ -13,19 +13,31 @@ export function SimilarityMatchCard({ match }) {
             <Link to={`/capstones/${match.capstoneId}`}>{match.title}</Link>
           </h4>
           <p className="card-meta">
-            {match.department} • AY {match.academicYear} • {match.projectStatus}
+            <span className="mono-metric">{match.department}</span> ·{' '}
+            <span className="mono-metric">AY {match.academicYear}</span> · {match.projectStatus}
           </p>
         </div>
         <div className={`score-pill ${severityClass}`}>{score}% Match</div>
       </div>
 
-      <div className="progress-track">
+      <div
+        className="progress-track"
+        role="progressbar"
+        aria-valuenow={score}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-label={`Overall similarity ${score}%`}
+      >
         <div className={`progress-fill ${severityClass}`} style={{ width: `${score}%` }} />
       </div>
 
       <div className="similarity-breakdown">
-        <span>Title Similarity: {match.titleSimilarity}%</span>
-        <span>Abstract TF-IDF Cosine: {match.abstractSimilarity}%</span>
+        <span>
+          Title Dice: <strong className="mono-metric">{match.titleSimilarity}%</strong>
+        </span>
+        <span>
+          Abstract TF-IDF Cosine: <strong className="mono-metric">{match.abstractSimilarity}%</strong>
+        </span>
       </div>
     </article>
   );
