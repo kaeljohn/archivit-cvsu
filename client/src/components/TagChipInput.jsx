@@ -60,12 +60,10 @@ export function TagChipInput({ tags = [], onChange, maxTags = 12 }) {
 
   function handleKeyDown(e) {
     if (e.key === ' ' || e.key === 'Enter' || e.key === ',') {
+      e.preventDefault();
       if (draft.trim()) {
-        e.preventDefault();
         commitTokens([draft]);
         setDraft('');
-      } else if (e.key === ' ') {
-        e.preventDefault();
       }
       return;
     }

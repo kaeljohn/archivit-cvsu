@@ -1,17 +1,57 @@
-import { useState } from 'react';
-import { AlertCircle, FileSearch } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { AlertCircle, ArrowRight, FileSearch, FileUp } from 'lucide-react';
 import { checkProposalSimilarity } from '../api/capstone.api';
 import { extractApiError } from '../api/axiosInstance';
 import { FeedbackModal } from '../components/FeedbackModal';
 import { SimilarityMatchCard } from '../components/SimilarityMatchCard';
+import { extractPdfMetadataAndAbstract } from '../utils/pdfUtils';
+import { validatePdfFile } from '../utils/validators';
 
 export default function ProposalCheckerPage() {
+  const navigate = useNavigate();
+  const pdfInputRef = useRef(null);
   const [draftTitle, setDraftTitle] = useState('');
   const [draftAbstract, setDraftAbstract] = useState('');
+  const [extractingPdf, setExtractingPdf] = useState(false);
+  const [pdfNotice, setPdfNotice] = useState('');
   const [result, setResult] = useState(null);
   const [checking, setChecking] = useState(false);
   const [error, setError] = useState('');
   const [feedback, setFeedback] = useState({ open: false, tone: 'warning', title: '', message: '' });
+
+  async function handleProposalPdf(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setError('');
+    setPdfNotice('');
+
+    const validation = validatePdfFile(file);
+    if (!validation.valid) {
+      setError(validation.error);
+      return;
+    }
+
+    setExtractingPdf(true);
+    try {
+      const extracted = await extractPdfMetadataAndAbstract(file);
+      if (!draftTitle.trim()) {
+        const cleanName = file.name.replace(/\.pdf$/i, '').replace(/[-_]+/g, ' ').trim();
+        if (cleanName.length >= 5) setDraftTitle(cleanName);
+      }
+      if (extracted.abstract) {
+        setDraftAbstract(extracted.abstract);
+        setPdfNotice(`Extracted abstract (${extracted.abstract.length} chars) from "${file.name}".`);
+      } else {
+        setPdfNotice(`Loaded "${file.name}", but no selectable abstract text was found — paste abstract manually.`);
+      }
+    } catch {
+      setError('Unable to read text from that PDF file.');
+    } finally {
+      setExtractingPdf(false);
+      if (pdfInputRef.current) pdfInputRef.current.value = '';
+    }
+  }
 
   async function handleCheck(e) {
     e.preventDefault();
@@ -77,6 +117,28 @@ export default function ProposalCheckerPage() {
               <span>{error}</span>
             </div>
           )}
+
+          {pdfNotice && (
+            <div className="alert alert-success" role="status">
+              <span>{pdfNotice}</span>
+            </div>
+          )}
+
+          <div className="checker-pdf-bar">
+            <input
+              ref={pdfInputRef}
+              type="file"
+              accept=".pdf,application/pdf"
+              className="sr-only"
+              id="checker-pdf-upload"
+              onChange={handleProposalPdf}
+            />
+            <label htmlFor="checker-pdf-upload" className="btn btn-outline btn-sm">
+              <FileUp size={15} aria-hidden="true" />
+              <span>{extractingPdf ? 'Extracting PDF...' : 'Extract Draft from Proposal PDF'}</span>
+            </label>
+            <span className="field-hint">Optional: auto-fills abstract from Chapter 1 / Proposal PDF</span>
+          </div>
 
           <label className="field">
             <span>Proposed Capstone Title</span>
@@ -156,6 +218,30 @@ export default function ProposalCheckerPage() {
               {result.matches.map((match) => (
                 <SimilarityMatchCard key={match.capstoneId} match={match} />
               ))}
+
+              <div className="card checker-proceed-bar">
+                <div>
+                  <strong>Ready to deposit your study?</strong>
+                  <p className="field-hint">
+                    Carry this title and abstract straight into the capstone submission form.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm"
+                  onClick={() =>
+                    navigate('/submit', {
+                      state: {
+                        prefillTitle: draftTitle.trim(),
+                        prefillAbstract: draftAbstract.trim(),
+                      },
+                    })
+                  }
+                >
+                  <span>Use Draft in Submission</span>
+                  <ArrowRight size={15} aria-hidden="true" />
+                </button>
+              </div>
             </>
           )}
         </div>

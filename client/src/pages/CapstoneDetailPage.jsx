@@ -1,17 +1,32 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, ExternalLink, FileText, Lock, Pencil, ShieldCheck } from 'lucide-react';
+import {
+  ArrowLeft,
+  Bookmark,
+  Check,
+  ExternalLink,
+  FileText,
+  Link2,
+  Lock,
+  Pencil,
+  Printer,
+  Quote,
+  ShieldCheck,
+} from 'lucide-react';
 import { fetchCapstoneById, getManuscriptStreamUrl } from '../api/capstone.api';
 import { extractApiError } from '../api/axiosInstance';
 import { AccessRequestForm } from '../components/AccessRequestForm';
+import { CitationModal } from '../components/CitationModal';
 import { FeedbackModal } from '../components/FeedbackModal';
 import { PdfPagePreview } from '../components/PdfPagePreview';
 import { StatusBadge } from '../components/StatusBadge';
 import { useAuth } from '../hooks/useAuth';
+import { useToast } from '../hooks/useToast';
 
 export default function CapstoneDetailPage() {
   const { id } = useParams();
-  const { user } = useAuth();
+  const { user, toggleBookmark } = useAuth();
+  const { showToast } = useToast();
 
   const [capstone, setCapstone] = useState(null);
   const [access, setAccess] = useState({
@@ -22,6 +37,9 @@ export default function CapstoneDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [requestModalOpen, setRequestModalOpen] = useState(false);
+  const [citationOpen, setCitationOpen] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
+  const [savingBookmark, setSavingBookmark] = useState(false);
 
   const applyDetailPayload = useCallback((res) => {
     setError('');
@@ -91,6 +109,32 @@ export default function CapstoneDetailPage() {
 
   const isOwner =
     user && String(capstone.submittedBy?._id || capstone.submittedBy) === String(user._id);
+  const isSaved = Boolean(
+    Array.isArray(user?.savedCapstones) &&
+      user.savedCapstones.some((savedId) => String(savedId) === String(capstone._id))
+  );
+
+  async function handleCopyLink() {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopiedLink(true);
+      showToast('Study link copied to clipboard.');
+      window.setTimeout(() => setCopiedLink(false), 1800);
+    } catch {
+      setCopiedLink(false);
+    }
+  }
+
+  async function handleToggleSave() {
+    if (savingBookmark) return;
+    setSavingBookmark(true);
+    try {
+      const nextSaved = await toggleBookmark(capstone._id);
+      showToast(nextSaved ? 'Saved to RRL reading list.' : 'Removed from reading list.');
+    } finally {
+      setSavingBookmark(false);
+    }
+  }
 
   const governanceTier =
     capstone.visibilityMode === 'PUBLIC_ARCHIVE'
@@ -172,10 +216,22 @@ export default function CapstoneDetailPage() {
         {Array.isArray(capstone.tags) && capstone.tags.length > 0 && (
           <div className="tag-row">
             {capstone.tags.map((tag) => (
-              <span key={tag} className="tag-chip">
+              <Link key={tag} to={`/?tags=${encodeURIComponent(tag)}`} className="tag-chip tag-chip-link">
                 #{tag}
-              </span>
+              </Link>
             ))}
+          </div>
+        )}
+
+        {capstone.verificationRemarks && (
+          <div
+            className={`alert ${capstone.verificationStatus === 'Rejected' ? 'alert-error' : 'alert-success'}`}
+            role="status"
+          >
+            <div>
+              <strong>Coordinator Review Remarks</strong>
+              <div className="mt-1">{capstone.verificationRemarks}</div>
+            </div>
           </div>
         )}
 
@@ -188,6 +244,44 @@ export default function CapstoneDetailPage() {
         </div>
 
         <div className="detail-actions">
+          <button
+            type="button"
+            className="btn btn-outline"
+            onClick={() => setCitationOpen(true)}
+          >
+            <Quote size={15} aria-hidden="true" />
+            <span>Cite Study</span>
+          </button>
+
+          <button
+            type="button"
+            className="btn btn-outline"
+            onClick={handleCopyLink}
+          >
+            {copiedLink ? <Check size={15} aria-hidden="true" /> : <Link2 size={15} aria-hidden="true" />}
+            <span>{copiedLink ? 'Link Copied' : 'Copy Link'}</span>
+          </button>
+
+          <button
+            type="button"
+            className={`btn btn-outline${isSaved ? ' is-saved-btn' : ''}`}
+            disabled={savingBookmark}
+            aria-pressed={isSaved}
+            onClick={handleToggleSave}
+          >
+            <Bookmark size={15} aria-hidden="true" fill={isSaved ? 'currentColor' : 'none'} />
+            <span>{isSaved ? 'Saved in Reading List' : 'Save to Reading List'}</span>
+          </button>
+
+          <button
+            type="button"
+            className="btn btn-outline"
+            onClick={() => window.print()}
+          >
+            <Printer size={15} aria-hidden="true" />
+            <span>Print Dossier</span>
+          </button>
+
           {isOwner && (
             <Link to={`/edit/${capstone._id}`} className="btn btn-outline">
               <Pencil size={15} aria-hidden="true" />
@@ -231,6 +325,26 @@ export default function CapstoneDetailPage() {
             }
           />
         )}
+
+        {Array.isArray(capstone.accessAuditLogs) && capstone.accessAuditLogs.length > 0 && (
+          <div className="audit-log-panel">
+            <h2 className="section-subtitle">RA 10173 Manuscript Access Audit Log</h2>
+            <div className="audit-log-list">
+              {capstone.accessAuditLogs.map((entry, idx) => (
+                <div key={`${entry.accessedAt}-${idx}`} className="audit-log-row">
+                  <span>
+                    <strong>{entry.fullName}</strong>{' '}
+                    <span className="muted">({entry.role})</span>
+                  </span>
+                  <span className="mono-metric text-sm">
+                    {entry.action === 'FRONT_MATTER_PREVIEW' ? 'Preview' : 'Full Stream'} ·{' '}
+                    {new Date(entry.accessedAt).toLocaleString()}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </article>
 
       {!access.canViewManuscript && capstone.visibilityMode === 'REQUEST_ACCESS' && (
@@ -238,8 +352,10 @@ export default function CapstoneDetailPage() {
           {access.hasPendingRequest ? (
             <div className="alert alert-warning" role="status">
               <span>
-                Your access request for this manuscript is currently <strong>Pending</strong>{' '}
-                approval.
+                Your access request for this manuscript is currently <strong>Pending</strong>. It
+                can be approved by the submitting author (
+                <strong>{capstone.submittedBy?.fullName || 'Author'}</strong>) or a CvSU CEIT
+                Faculty/Coordinator fallback approver.
               </span>
             </div>
           ) : (
@@ -260,6 +376,12 @@ export default function CapstoneDetailPage() {
         tone="success"
         title="Access Request Submitted"
         message="Your manuscript access request and non-plagiarism attestation have been logged and sent to the author/coordinator."
+      />
+
+      <CitationModal
+        isOpen={citationOpen}
+        onClose={() => setCitationOpen(false)}
+        capstone={capstone}
       />
     </section>
   );

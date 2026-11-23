@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AlertCircle, Check, Pencil, Plus, Trash2, X } from 'lucide-react';
-import { deleteCapstone, fetchCapstones } from '../api/capstone.api';
+import { AlertCircle, BookmarkMinus, Check, Copy, Pencil, Plus, Trash2, X } from 'lucide-react';
+import { deleteCapstone, fetchCapstones, fetchSavedCapstones } from '../api/capstone.api';
 import {
   fetchIncomingRequests,
   fetchSentRequests,
@@ -10,14 +10,21 @@ import {
 import { extractApiError } from '../api/axiosInstance';
 import { FeedbackModal } from '../components/FeedbackModal';
 import { StatusBadge } from '../components/StatusBadge';
+import { useAuth } from '../hooks/useAuth';
+import { useToast } from '../hooks/useToast';
+import { buildBibliography } from '../utils/citationUtils';
 
 const STATUS_TABS = ['All', 'Pending', 'Verified', 'Rejected'];
 
 export default function AuthorDashboardPage() {
+  const { refreshActionCounts, toggleBookmark } = useAuth();
+  const { showToast } = useToast();
   const [myCapstones, setMyCapstones] = useState([]);
+  const [savedCapstones, setSavedCapstones] = useState([]);
   const [incomingRequests, setIncomingRequests] = useState([]);
   const [sentRequests, setSentRequests] = useState([]);
   const [statusFilter, setStatusFilter] = useState('All');
+  const [copiedBibFormat, setCopiedBibFormat] = useState('');
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [busyId, setBusyId] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -30,15 +37,17 @@ export default function AuthorDashboardPage() {
         fetchCapstones({ mine: true, limit: 25 }),
         fetchIncomingRequests(),
         fetchSentRequests(),
+        fetchSavedCapstones(),
       ]),
     []
   );
 
-  const applyDashboardPayloads = useCallback(([capRes, incRes, sentRes]) => {
+  const applyDashboardPayloads = useCallback(([capRes, incRes, sentRes, savedRes]) => {
     setError('');
     setMyCapstones(capRes?.data?.items || []);
     setIncomingRequests(incRes?.data?.requests || []);
     setSentRequests(sentRes?.data?.requests || []);
+    setSavedCapstones(savedRes?.data?.items || []);
   }, []);
 
   const loadDashboard = useCallback(async () => {
@@ -73,7 +82,7 @@ export default function AuthorDashboardPage() {
     setBusyId(requestId);
     try {
       await resolveAccessRequest(requestId, decision);
-      await loadDashboard();
+      await Promise.all([loadDashboard(), refreshActionCounts()]);
       setFeedback({
         open: true,
         tone: 'success',
@@ -118,6 +127,30 @@ export default function AuthorDashboardPage() {
         title: 'Delete Failed',
         message: msg,
       });
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  async function handleCopyReadingList(format) {
+    if (savedCapstones.length === 0) return;
+    try {
+      const text = buildBibliography(savedCapstones, format);
+      await navigator.clipboard.writeText(text);
+      setCopiedBibFormat(format);
+      showToast(`Exported ${savedCapstones.length} reference(s) as ${format.toUpperCase()}.`);
+      window.setTimeout(() => setCopiedBibFormat(''), 1800);
+    } catch {
+      setCopiedBibFormat('');
+    }
+  }
+
+  async function handleRemoveSaved(capstoneId) {
+    setBusyId(capstoneId);
+    try {
+      await toggleBookmark(capstoneId);
+      setSavedCapstones((prev) => prev.filter((item) => String(item._id) !== String(capstoneId)));
+      showToast('Removed from RRL reading list.');
     } finally {
       setBusyId(null);
     }
@@ -202,6 +235,11 @@ export default function AuthorDashboardPage() {
                     {cap.projectStatus} · {cap.visibilityMode.replace(/_/g, ' ')}
                   </span>
                 </div>
+                {cap.verificationRemarks && (
+                  <p className="muted mt-2 text-sm">
+                    <strong>Review remarks:</strong> {cap.verificationRemarks}
+                  </p>
+                )}
               </div>
               <div className="row-actions">
                 <Link to={`/edit/${cap._id}`} className="btn btn-outline btn-sm">
@@ -266,6 +304,66 @@ export default function AuthorDashboardPage() {
                   </button>
                 </div>
               )}
+            </div>
+          ))
+        )}
+      </div>
+
+      <div className="card page-stack">
+        <div className="queue-header">
+          <h2>
+            Saved RRL Reading List (<span className="mono-metric">{savedCapstones.length}</span>)
+          </h2>
+          {savedCapstones.length > 0 && (
+            <div className="row-actions">
+              <button
+                type="button"
+                className="btn btn-outline btn-sm"
+                onClick={() => handleCopyReadingList('apa')}
+              >
+                {copiedBibFormat === 'apa' ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
+                <span>{copiedBibFormat === 'apa' ? 'Copied APA' : 'Export APA List'}</span>
+              </button>
+              <button
+                type="button"
+                className="btn btn-outline btn-sm"
+                onClick={() => handleCopyReadingList('bibtex')}
+              >
+                {copiedBibFormat === 'bibtex' ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
+                <span>{copiedBibFormat === 'bibtex' ? 'Copied BibTeX' : 'Export BibTeX'}</span>
+              </button>
+            </div>
+          )}
+        </div>
+
+        {savedCapstones.length === 0 ? (
+          <p className="muted">
+            Bookmark studies in the Archive Explorer or Capstone Dossier to build your RRL reading list.
+          </p>
+        ) : (
+          savedCapstones.map((cap) => (
+            <div key={cap._id} className="list-row">
+              <div className="list-row-main">
+                <Link to={`/capstones/${cap._id}`} className="list-row-title">
+                  {cap.title}
+                </Link>
+                <p className="muted list-row-meta">
+                  {(cap.authors || []).join(', ')} ·{' '}
+                  <span className="mono-metric">{cap.department}</span> ·{' '}
+                  <span className="mono-metric">AY {cap.academicYear}</span>
+                </p>
+              </div>
+              <div className="row-actions">
+                <button
+                  type="button"
+                  className="btn btn-outline btn-sm"
+                  disabled={busyId === cap._id}
+                  onClick={() => handleRemoveSaved(cap._id)}
+                >
+                  <BookmarkMinus size={14} aria-hidden="true" />
+                  <span>Remove</span>
+                </button>
+              </div>
             </div>
           ))
         )}

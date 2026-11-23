@@ -59,6 +59,12 @@ const userSchema = new mongoose.Schema(
       select: false,
       default: null,
     },
+    savedCapstones: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Capstone',
+      },
+    ],
   },
   {
     timestamps: true,
