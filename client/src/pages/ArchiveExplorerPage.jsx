@@ -1,21 +1,39 @@
-import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { BookMarked, RotateCcw, Search, SlidersHorizontal } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { BookMarked, Compass, RotateCcw, Search, SlidersHorizontal, X } from 'lucide-react';
 import { fetchCapstones } from '../api/capstone.api';
 import { extractApiError } from '../api/axiosInstance';
 import { CapstoneCard } from '../components/CapstoneCard';
+import { useAuth } from '../hooks/useAuth';
 import { useDebounce } from '../hooks/useDebounce';
-import { DEPARTMENTS, PROJECT_STATUSES } from '../utils/constants';
+import { DEPARTMENTS, PROJECT_STATUSES, ROLES } from '../utils/constants';
+
+const SORT_OPTIONS = [
+  { value: 'newest', label: 'Newest First' },
+  { value: 'oldest', label: 'Oldest First' },
+  { value: 'title_asc', label: 'Title (A–Z)' },
+  { value: 'year_desc', label: 'Academic Year (Latest)' },
+];
 
 export default function ArchiveExplorerPage() {
+  const { user, actionCounts } = useAuth();
+  const searchInputRef = useRef(null);
   const [searchParams, setSearchParams] = useSearchParams();
   const [keywordInput, setKeywordInput] = useState(() => searchParams.get('keyword') || '');
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [orientationDismissed, setOrientationDismissed] = useState(() => {
+    try {
+      return localStorage.getItem('archivit_orientation_dismissed') === 'true';
+    } catch {
+      return false;
+    }
+  });
 
   const department = searchParams.get('department') || '';
   const projectStatus = searchParams.get('projectStatus') || '';
   const academicYear = searchParams.get('academicYear') || '';
   const tags = searchParams.get('tags') || '';
+  const sort = searchParams.get('sort') || 'newest';
   const page = Math.max(1, Number.parseInt(searchParams.get('page') || '1', 10) || 1);
 
   const [items, setItems] = useState([]);
@@ -44,6 +62,27 @@ export default function ArchiveExplorerPage() {
   }
 
   useEffect(() => {
+    function isEditableFocused() {
+      const tag = document.activeElement?.tagName;
+      return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+    }
+    function handleKeyDown(e) {
+      if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || isEditableFocused()) return;
+      e.preventDefault();
+    }
+    function handleKeyUp(e) {
+      if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || isEditableFocused()) return;
+      searchInputRef.current?.focus();
+    }
+    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('keyup', handleKeyUp);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('keyup', handleKeyUp);
+    };
+  }, []);
+
+  useEffect(() => {
     const currentUrlKeyword = searchParams.get('keyword') || '';
     if (debouncedKeyword !== currentUrlKeyword) {
       updateSearchParam('keyword', debouncedKeyword.trim(), true);
@@ -65,6 +104,7 @@ export default function ArchiveExplorerPage() {
           projectStatus: projectStatus || undefined,
           academicYear: academicYear || undefined,
           tags: tags || undefined,
+          sort: sort !== 'newest' ? sort : undefined,
           page,
           limit: 12,
         });
@@ -83,16 +123,43 @@ export default function ArchiveExplorerPage() {
     return () => {
       active = false;
     };
-  }, [searchParams, department, projectStatus, academicYear, tags, page]);
+  }, [searchParams, department, projectStatus, academicYear, tags, sort, page]);
 
   function resetFilters() {
     setKeywordInput('');
     setSearchParams({}, { replace: true });
   }
 
-  const activeFilterCount = [keywordInput, department, projectStatus, academicYear, tags].filter(
-    Boolean
-  ).length;
+  function dismissOrientation() {
+    setOrientationDismissed(true);
+    try {
+      localStorage.setItem('archivit_orientation_dismissed', 'true');
+    } catch {
+      // Ignore storage failures
+    }
+  }
+
+  const activeFilters = [
+    searchParams.get('keyword')
+      ? { key: 'keyword', label: `Keyword: "${searchParams.get('keyword')}"`, clear: () => { setKeywordInput(''); updateSearchParam('keyword', ''); } }
+      : null,
+    department
+      ? { key: 'department', label: `Dept: ${department}`, clear: () => updateSearchParam('department', '') }
+      : null,
+    projectStatus
+      ? { key: 'projectStatus', label: `Status: ${projectStatus}`, clear: () => updateSearchParam('projectStatus', '') }
+      : null,
+    academicYear
+      ? { key: 'academicYear', label: `AY: ${academicYear}`, clear: () => updateSearchParam('academicYear', '') }
+      : null,
+    tags
+      ? { key: 'tags', label: `Tags: ${tags}`, clear: () => updateSearchParam('tags', '') }
+      : null,
+  ].filter(Boolean);
+
+  const activeFilterCount = activeFilters.length;
+  const isStaff = user && (user.role === ROLES.FACULTY || user.role === ROLES.COORDINATOR);
+  const staffPendingTotal = (actionCounts?.pendingCapstones || 0) + (actionCounts?.fallbackRequests || 0);
 
   return (
     <section className="container page-stack">
@@ -104,6 +171,44 @@ export default function ArchiveExplorerPage() {
           </p>
         </div>
       </div>
+
+      {!orientationDismissed && (
+        <div className="orientation-strip" role="region" aria-label="Quick workflow guide">
+          <div className="orientation-strip-copy">
+            <Compass size={16} aria-hidden="true" />
+            {isStaff ? (
+              <span>
+                {staffPendingTotal > 0 ? (
+                  <>
+                    You have <strong className="mono-metric">{staffPendingTotal}</strong> pending
+                    verification or fallback item(s) in{' '}
+                    <Link to="/coordinator-dash">Coordinator Portal</Link>.
+                  </>
+                ) : (
+                  <>
+                    Coordinator queue is clear. View department coverage in{' '}
+                    <Link to="/analytics">Research Trends</Link>.
+                  </>
+                )}
+              </span>
+            ) : (
+              <span>
+                Drafting a new capstone? Test uniqueness on{' '}
+                <Link to="/checker">Duplicate Checker</Link> or explore topic gaps under{' '}
+                <Link to="/analytics">Trends</Link>.
+              </span>
+            )}
+          </div>
+          <button
+            type="button"
+            className="modal-close-btn"
+            aria-label="Dismiss quick workflow guide"
+            onClick={dismissOrientation}
+          >
+            <X size={15} aria-hidden="true" />
+          </button>
+        </div>
+      )}
 
       <div className="mobile-filter-bar">
         <button
@@ -147,8 +252,9 @@ export default function ArchiveExplorerPage() {
 
           <div className="form-stack">
             <label className="field">
-              <span>Keyword Search</span>
+              <span>Keyword Search (press / to focus)</span>
               <input
+                ref={searchInputRef}
                 type="search"
                 value={keywordInput}
                 onChange={(e) => setKeywordInput(e.target.value)}
@@ -220,10 +326,43 @@ export default function ArchiveExplorerPage() {
                 </>
               )}
             </span>
-            <span className="mono-metric">
-              Page {pagination.page} / {pagination.totalPages}
-            </span>
+            <div className="toolbar-controls">
+              <label className="sort-select-label">
+                <span className="sr-only">Sort studies</span>
+                <select
+                  value={sort}
+                  onChange={(e) =>
+                    updateSearchParam('sort', e.target.value === 'newest' ? '' : e.target.value)
+                  }
+                >
+                  {SORT_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <span className="mono-metric">
+                Page {pagination.page} / {pagination.totalPages}
+              </span>
+            </div>
           </div>
+
+          {activeFilters.length > 0 && (
+            <div className="active-filters-bar" aria-label="Active filters">
+              {activeFilters.map((f) => (
+                <button
+                  key={f.key}
+                  type="button"
+                  className="active-filter-chip"
+                  onClick={f.clear}
+                >
+                  <span>{f.label}</span>
+                  <X size={12} aria-hidden="true" />
+                </button>
+              ))}
+            </div>
+          )}
 
           {error && (
             <div className="alert alert-error" role="alert">
@@ -263,7 +402,11 @@ export default function ArchiveExplorerPage() {
             <>
               <div className="catalog-list">
                 {items.map((capstone) => (
-                  <CapstoneCard key={capstone._id} capstone={capstone} />
+                  <CapstoneCard
+                    key={capstone._id}
+                    capstone={capstone}
+                    highlightQuery={searchParams.get('keyword') || ''}
+                  />
                 ))}
               </div>
 

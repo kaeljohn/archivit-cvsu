@@ -19,6 +19,7 @@ const sanitizeUser = (userDoc) => ({
   isVerified: userDoc.isVerified,
   department: userDoc.department,
   role: userDoc.role,
+  savedCapstones: Array.isArray(userDoc.savedCapstones) ? userDoc.savedCapstones.map(String) : [],
   acceptedTermsAt: userDoc.acceptedTermsAt,
   createdAt: userDoc.createdAt,
 });

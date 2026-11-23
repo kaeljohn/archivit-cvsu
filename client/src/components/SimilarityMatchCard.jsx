@@ -36,9 +36,34 @@ export function SimilarityMatchCard({ match }) {
           Title Dice: <strong className="mono-metric">{match.titleSimilarity}%</strong>
         </span>
         <span>
-          Abstract TF-IDF Cosine: <strong className="mono-metric">{match.abstractSimilarity}%</strong>
+          TF-IDF Cosine: <strong className="mono-metric">{match.abstractSimilarity}%</strong>
         </span>
+        {match.semanticSimilarity !== undefined && (
+          <span>
+            Semantic Concept: <strong className="mono-metric">{match.semanticSimilarity}%</strong>
+          </span>
+        )}
       </div>
+
+      {(match.matchedConcepts?.length > 0 || match.matchedKeywords?.length > 0) && (
+        <div className="similarity-explain">
+          {match.matchedConcepts?.length > 0 && (
+            <div className="tag-row">
+              {match.matchedConcepts.map((concept) => (
+                <span key={concept} className="concept-chip">
+                  {concept}
+                </span>
+              ))}
+            </div>
+          )}
+          {match.matchedKeywords?.length > 0 && (
+            <p className="field-hint mt-1">
+              Shared terms:{' '}
+              <span className="mono-metric">{match.matchedKeywords.join(', ')}</span>
+            </p>
+          )}
+        </div>
+      )}
     </article>
   );
 }

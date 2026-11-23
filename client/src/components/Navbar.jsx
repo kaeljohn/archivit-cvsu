@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import {
+  BarChart3,
   FileCheck2,
   FolderKanban,
   Library,
@@ -14,11 +15,25 @@ import { useAuth } from '../hooks/useAuth';
 import { ROLES } from '../utils/constants';
 
 export function Navbar() {
-  const { user, isAuthenticated, logout } = useAuth();
+  const { user, actionCounts, isAuthenticated, logout } = useAuth();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
 
   const isStaff = user && (user.role === ROLES.FACULTY || user.role === ROLES.COORDINATOR);
+  const incomingCount = actionCounts?.incomingRequests || 0;
+  const staffActionCount =
+    (actionCounts?.pendingCapstones || 0) + (actionCounts?.fallbackRequests || 0);
+
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    function onKeyDown(e) {
+      if (e.key === 'Escape') {
+        setMenuOpen(false);
+      }
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [menuOpen]);
 
   async function handleLogout() {
     setMenuOpen(false);
@@ -67,6 +82,10 @@ export function Navbar() {
                 <Library size={15} aria-hidden="true" />
                 <span>Archive Explorer</span>
               </NavLink>
+              <NavLink to="/analytics" className="nav-link" onClick={closeMenu}>
+                <BarChart3 size={15} aria-hidden="true" />
+                <span>Trends</span>
+              </NavLink>
               <NavLink to="/checker" className="nav-link" onClick={closeMenu}>
                 <FileCheck2 size={15} aria-hidden="true" />
                 <span>Duplicate Checker</span>
@@ -78,11 +97,21 @@ export function Navbar() {
               <NavLink to="/my-projects" className="nav-link" onClick={closeMenu}>
                 <FolderKanban size={15} aria-hidden="true" />
                 <span>My Projects</span>
+                {incomingCount > 0 && (
+                  <span className="nav-count-badge mono-metric" aria-label={`${incomingCount} pending incoming requests`}>
+                    {incomingCount}
+                  </span>
+                )}
               </NavLink>
               {isStaff && (
                 <NavLink to="/coordinator-dash" className="nav-link" onClick={closeMenu}>
                   <ShieldCheck size={15} aria-hidden="true" />
                   <span>Coordinator Portal</span>
+                  {staffActionCount > 0 && (
+                    <span className="nav-count-badge mono-metric" aria-label={`${staffActionCount} pending coordinator items`}>
+                      {staffActionCount}
+                    </span>
+                  )}
                 </NavLink>
               )}
 

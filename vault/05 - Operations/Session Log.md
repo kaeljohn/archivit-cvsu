@@ -47,3 +47,30 @@ Parent: [[00 - Home (MOC)]]
   - Fixed unreadable `<code>` tag inside `.auth-scope-note` by adding translucent dark-green pill styling in `.auth-brand-panel code`.
   - Added `client/public/cvsu-campus.jpg` as a green-tinted backdrop inside `.auth-brand-panel` with a slow `9.5s` diagonal shimmer sweep (`campusSlowShimmer`).
   - Added cohesive motion tokens (`--ease-out-quart`, `--ease-spring`) and animations across buttons (lift, active scale press-down, primary diagonal sheen, icon micro-shift), cards (staggered entrance & hover lift), tag pills (`pillPopIn`), alerts (`alertSlideIn`), modals (`modalFadeIn`/`modalSheetIn`), and page stacks (`pageFadeIn`), respecting `prefers-reduced-motion`.
+
+## 2026-11-23 — Week 3 & Week 4 Integration, Security Hardening & E2E Polish
+- **Backend Security & Coordinator User Management (`server/`):**
+  - Fixed `isAuthor()` in `capstone.controller.js` to handle populated `submittedBy` objects and added a verification guard in `getCapstoneById` so non-author students cannot access `Pending` or `Rejected` studies by direct ID.
+  - Added `GET /api/v1/coordinator/users` (`Coordinator` only, searchable by name/email/universityId and filterable by role) and blocked coordinator self-demotion in `PATCH /api/v1/coordinator/users/:userId/role`.
+  - Updated `seedSampleCapstones.js` to generate 6-page sample PDFs via `pdf-lib` and upload them to the private GitHub Vault for all 3 seeded visibility tiers (`PUBLIC_ARCHIVE`, `REQUEST_ACCESS`, `ABSTRACT_ONLY`).
+  - Added `server/tests/workflow.test.js` covering capstone visibility guards, access request authorization/approvals, coordinator user RBAC/self-demotion, and proposal similarity scoring (`4/4` suites, `28/28` tests passing).
+- **Frontend Coordinator UI & Browser E2E Fixes (`client/`):**
+  - Added `fetchUsers` in `coordinator.api.js` and the **User Role Management** panel in `CoordinatorPortalPage.jsx` (`Coordinator` only, with search, role filter, and disabled self-role dropdown).
+  - Fixed mobile PDF canvas stage sizing (`PdfPagePreview.jsx`, `components.css`) to eliminate horizontal scrollbars at `390x844`, widened `.compact-filter-field` (`245px`) to prevent placeholder clipping, and switched `SubmitEditCapstonePage.jsx` submit trigger to `type="button"` (`onClick={handleSubmit}`) so pressing `Enter` in `TagChipInput` creates tag chips without triggering premature form validation.
+- **Verification & Docs:**
+  - Seeded live MongoDB Atlas + private GitHub Vault (`seed:coordinators`, `seed:capstones`) and ran full desktop + mobile (`390x844`) browser E2E checks across `/login`, `/`, `/capstones/:id`, `/checker`, `/submit`, `/coordinator-dash`, `/my-projects`, and `/terms`.
+  - Synced `docs/api-contracts/endpoints-spec.md`, `README.md`, and [[Milestones & Ownership]] (marking Week 3 and Week 4 `Completed`).
+- **Flagship Academic & UX Enhancements:**
+  - Upgraded `textNormalizer.js` + `similarity.service.js` to Hybrid Lexical TF-IDF + Semantic Concept-Cluster + Subword N-gram scoring with `matchedKeywords` and `matchedConcepts` explanations.
+  - Added PDF-to-Checker abstract extraction + Checker-to-Submit draft carry-over (`ProposalCheckerPage.jsx` -> `SubmitEditCapstonePage.jsx`).
+  - Added `CitationModal.jsx` (APA 7th, IEEE, BibTeX one-click copy) and clickable `#tag` filtering on `CapstoneCard.jsx` and `CapstoneDetailPage.jsx`.
+  - Added `GET /api/v1/capstones/analytics` and `ArchiveAnalyticsPage.jsx` (`/analytics`, linked as `Trends` in `Navbar.jsx`) for department/year trends and topic-gap discovery.
+  - Added Coordinator `verificationRemarks`, RA 10173 `accessAuditLogs` (`GET /api/v1/coordinator/audit-logs`), inline abstract inspection, and CSV Archive Export in `CoordinatorPortalPage.jsx`, plus expanded tests (`4/4` suites, `32/32` passing).
+- **Full UX Maximization Suite (12 Enhancements across A/B/C):**
+  - **Student & Researcher UX:** Added MongoDB-backed `User.savedCapstones` reading list (`GET /api/v1/capstones/saved`, `POST /api/v1/capstones/:id/bookmark`) with bulk APA/BibTeX export on `AuthorDashboardPage.jsx`, `AuthorChipInput.jsx` on `SubmitEditCapstonePage.jsx`, live debounced title hint (`GET /api/v1/capstones/title-check`), and Copy Link + approval context on `CapstoneDetailPage.jsx`.
+  - **Faculty & Coordinator UX:** Added live Navbar pending action count badges (`GET /api/v1/capstones/action-counts`), one-click review remark presets, batch verify (`PATCH /api/v1/coordinator/capstones/batch-verify`), and `isVerified` filtering + manual user verification (`PATCH /api/v1/coordinator/users/:userId/verify`).
+  - **All-User UX:** Added Archive Explorer sorting (`?sort=newest|oldest|title_asc|year_desc`), dismissible active filter chips, role-aware orientation strip, `/` search focus shortcut, `Escape` drawer/modal closing, and `PdfPagePreview.jsx` zoom (`Fit / 125% / 150%`) + `ArrowLeft`/`ArrowRight` paging (`37/37` Jest tests + live browser E2E verified).
+- **Visual Craft & Brass Accent Polish:**
+  - Added `HighlightText.jsx` for warm CvSU brass (`--cvsu-brass-soft`/`--cvsu-brass-ink`) keyword highlighting on `CapstoneCard.jsx`.
+  - Added aligned card footers with public governance reading cues (`Full Text Open`, `Preview · Request Access`), activated `--cvsu-brass` accents on saved bookmarks and dossier seal framing, and added `@media print` + **Print Dossier** button on `CapstoneDetailPage.jsx`.
+  - Added non-blocking `ToastContext.jsx` / `useToast.js` micro-toasts across bookmarking, link/citation copying, bibliography export, and CSV export, plus tightened `1280px` single-row navbar spacing and `keyup` `/` search focusing.

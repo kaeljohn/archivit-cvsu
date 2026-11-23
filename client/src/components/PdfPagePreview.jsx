@@ -15,6 +15,7 @@ export function PdfPagePreview({
   const [pdfDoc, setPdfDoc] = useState(null);
   const [totalPages, setTotalPages] = useState(0);
   const [currentPage, setCurrentPage] = useState(1);
+  const [zoom, setZoom] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -69,6 +70,22 @@ export function PdfPagePreview({
     effectiveTotalPages > 0 ? Math.min(currentPage, effectiveTotalPages) : currentPage;
 
   useEffect(() => {
+    if (effectiveTotalPages <= 1) return undefined;
+    function handleArrowNav(e) {
+      const tag = document.activeElement?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (document.querySelector('[role="dialog"]')) return;
+      if (e.key === 'ArrowLeft') {
+        setCurrentPage((p) => Math.max(1, p - 1));
+      } else if (e.key === 'ArrowRight') {
+        setCurrentPage((p) => Math.min(effectiveTotalPages, p + 1));
+      }
+    }
+    window.addEventListener('keydown', handleArrowNav);
+    return () => window.removeEventListener('keydown', handleArrowNav);
+  }, [effectiveTotalPages]);
+
+  useEffect(() => {
     let renderTask = null;
     let cancelled = false;
 
@@ -87,7 +104,8 @@ export function PdfPagePreview({
 
         const baseViewport = page.getViewport({ scale: 1 });
         const containerWidth = canvasRef.current.parentElement?.clientWidth || 680;
-        const targetWidth = Math.min(760, Math.max(280, containerWidth - 24));
+        const baseTargetWidth = Math.min(760, Math.max(220, containerWidth - 36));
+        const targetWidth = Math.round(baseTargetWidth * zoom);
         const scale = (targetWidth / baseViewport.width) * (window.devicePixelRatio > 1 ? 1.5 : 1.15);
         const viewport = page.getViewport({ scale });
 
@@ -114,7 +132,7 @@ export function PdfPagePreview({
         renderTask.cancel();
       }
     };
-  }, [pdfDoc, safeCurrentPage, effectiveTotalPages]);
+  }, [pdfDoc, safeCurrentPage, effectiveTotalPages, zoom]);
 
   if (!file && !capstoneId) return null;
 
@@ -139,33 +157,52 @@ export function PdfPagePreview({
           )}
         </div>
 
-        {effectiveTotalPages > 1 && (
-          <div className="pdf-pager">
-            <button
-              type="button"
-              className="btn btn-outline btn-sm"
-              disabled={safeCurrentPage <= 1 || loading}
-              onClick={() => setCurrentPage(Math.max(1, safeCurrentPage - 1))}
-              aria-label="Previous PDF page"
-            >
-              <ChevronLeft size={14} aria-hidden="true" />
-              <span>Prev</span>
-            </button>
-            <span className="mono-metric text-xs">
-              {safeCurrentPage} / {effectiveTotalPages}
-            </span>
-            <button
-              type="button"
-              className="btn btn-outline btn-sm"
-              disabled={safeCurrentPage >= effectiveTotalPages || loading}
-              onClick={() => setCurrentPage(Math.min(effectiveTotalPages, safeCurrentPage + 1))}
-              aria-label="Next PDF page"
-            >
-              <span>Next</span>
-              <ChevronRight size={14} aria-hidden="true" />
-            </button>
+        <div className="pdf-pager">
+          <div className="zoom-group" role="group" aria-label="PDF zoom level">
+            {[
+              { value: 1, label: 'Fit' },
+              { value: 1.25, label: '125%' },
+              { value: 1.5, label: '150%' },
+            ].map((opt) => (
+              <button
+                key={opt.value}
+                type="button"
+                className={`filter-tab${zoom === opt.value ? ' is-active' : ''}`}
+                onClick={() => setZoom(opt.value)}
+              >
+                {opt.label}
+              </button>
+            ))}
           </div>
-        )}
+
+          {effectiveTotalPages > 1 && (
+            <>
+              <button
+                type="button"
+                className="btn btn-outline btn-sm"
+                disabled={safeCurrentPage <= 1 || loading}
+                onClick={() => setCurrentPage(Math.max(1, safeCurrentPage - 1))}
+                aria-label="Previous PDF page"
+              >
+                <ChevronLeft size={14} aria-hidden="true" />
+                <span>Prev</span>
+              </button>
+              <span className="mono-metric text-xs">
+                {safeCurrentPage} / {effectiveTotalPages}
+              </span>
+              <button
+                type="button"
+                className="btn btn-outline btn-sm"
+                disabled={safeCurrentPage >= effectiveTotalPages || loading}
+                onClick={() => setCurrentPage(Math.min(effectiveTotalPages, safeCurrentPage + 1))}
+                aria-label="Next PDF page"
+              >
+                <span>Next</span>
+                <ChevronRight size={14} aria-hidden="true" />
+              </button>
+            </>
+          )}
+        </div>
       </div>
 
       {loading ? (
@@ -181,7 +218,7 @@ export function PdfPagePreview({
         </div>
       ) : (
         <div className="pdf-canvas-stage">
-          <canvas ref={canvasRef} className="pdf-canvas" />
+          <canvas ref={canvasRef} className={`pdf-canvas${zoom > 1 ? ' is-zoomed' : ''}`} />
         </div>
       )}
     </div>

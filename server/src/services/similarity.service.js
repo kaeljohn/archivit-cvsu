@@ -1,6 +1,12 @@
 const { TfIdf } = require('natural/lib/natural/tfidf');
 const stringSimilarity = require('string-similarity');
-const { normalizeToString } = require('../utils/textNormalizer');
+const {
+  normalizeText,
+  normalizeToString,
+  extractReadableTokens,
+  extractConceptProfile,
+  extractCharNgrams,
+} = require('../utils/textNormalizer');
 
 /**
  * Computes cosine similarity between two sparse term-weight maps.
@@ -47,8 +53,23 @@ function extractTfIdfVector(tfidf, docIndex) {
 }
 
 /**
- * Pure scoring engine comparing a draft title + abstract against an in-memory corpus.
- * Combines TF-IDF Cosine Similarity (70% weight) and Title Dice Coefficient (30% weight).
+ * Builds a stem -> readable representative word map for human-friendly match explanations.
+ */
+function buildStemToWordMap(text) {
+  const stems = normalizeText(text);
+  const words = extractReadableTokens(text);
+  const map = {};
+  for (let i = 0; i < Math.min(stems.length, words.length); i += 1) {
+    if (!map[stems[i]]) {
+      map[stems[i]] = words[i];
+    }
+  }
+  return map;
+}
+
+/**
+ * Pure hybrid scoring engine comparing a draft title + abstract against an in-memory corpus.
+ * Combines Lexical TF-IDF Cosine (50%), Semantic Concept + Subword Similarity (25%), and Title Dice (25%).
  *
  * @param {string} draftTitle
  * @param {string} draftAbstract
@@ -66,22 +87,44 @@ function scoreDraftAgainstCorpus(draftTitle, draftAbstract, corpus = [], options
   }
 
   const cleanDraftTitle = String(draftTitle || '').trim();
-  const draftNormalized = normalizeToString(`${cleanDraftTitle} ${draftAbstract || ''}`);
+  const draftCombinedText = `${cleanDraftTitle} ${draftAbstract || ''}`.trim();
+  const draftNormalized = normalizeToString(draftCombinedText);
+  const draftConcept = extractConceptProfile(draftCombinedText);
+  const draftNgrams = extractCharNgrams(draftCombinedText);
+  const draftStemWords = buildStemToWordMap(draftCombinedText);
 
   const tfidf = new TfIdf();
   tfidf.addDocument(draftNormalized);
 
-  corpus.forEach((doc) => {
+  const docSnapshots = corpus.map((doc) => {
     const tagText = Array.isArray(doc.tags) ? doc.tags.join(' ') : '';
-    const docNormalized = normalizeToString(`${doc.title || ''} ${doc.abstract || ''} ${tagText}`);
+    const docCombined = `${doc.title || ''} ${doc.abstract || ''} ${tagText}`.trim();
+    const docNormalized = normalizeToString(docCombined);
     tfidf.addDocument(docNormalized);
+    return {
+      doc,
+      concept: extractConceptProfile(docCombined),
+      ngrams: extractCharNgrams(docCombined),
+      stemWords: buildStemToWordMap(docCombined),
+    };
   });
 
   const draftVector = extractTfIdfVector(tfidf, 0);
 
-  const scored = corpus.map((doc, idx) => {
+  const scored = docSnapshots.map(({ doc, concept, ngrams, stemWords }, idx) => {
     const docVector = extractTfIdfVector(tfidf, idx + 1);
     const abstractCosine = cosineSimilarity(draftVector, docVector);
+
+    const hasConceptOverlap =
+      Object.keys(draftConcept.vector).length > 0 && Object.keys(concept.vector).length > 0;
+    const conceptCosine = hasConceptOverlap
+      ? cosineSimilarity(draftConcept.vector, concept.vector)
+      : 0;
+    const ngramCosine = cosineSimilarity(draftNgrams, ngrams);
+    const semanticScore = hasConceptOverlap
+      ? 0.65 * conceptCosine + 0.35 * ngramCosine
+      : ngramCosine;
+
     const titleDice =
       cleanDraftTitle && doc.title
         ? stringSimilarity.compareTwoStrings(
@@ -90,8 +133,18 @@ function scoreDraftAgainstCorpus(draftTitle, draftAbstract, corpus = [], options
           )
         : 0;
 
-    const combined = 0.7 * abstractCosine + 0.3 * titleDice;
+    const combined = 0.5 * abstractCosine + 0.25 * semanticScore + 0.25 * titleDice;
     const similarityPercentage = Math.min(100, Math.round(combined * 1000) / 10);
+
+    const matchedKeywords = Object.keys(draftVector)
+      .filter((stem) => docVector[stem] !== undefined)
+      .sort((a, b) => draftVector[b] * docVector[b] - draftVector[a] * docVector[a])
+      .slice(0, 6)
+      .map((stem) => draftStemWords[stem] || stemWords[stem] || stem);
+
+    const matchedConcepts = Object.keys(draftConcept.vector)
+      .filter((cid) => concept.vector[cid] !== undefined)
+      .map((cid) => draftConcept.labels[cid]);
 
     return {
       capstoneId: doc._id,
@@ -102,6 +155,9 @@ function scoreDraftAgainstCorpus(draftTitle, draftAbstract, corpus = [], options
       similarityPercentage,
       titleSimilarity: Math.round(titleDice * 1000) / 10,
       abstractSimilarity: Math.round(abstractCosine * 1000) / 10,
+      semanticSimilarity: Math.round(semanticScore * 1000) / 10,
+      matchedKeywords,
+      matchedConcepts,
     };
   });
 

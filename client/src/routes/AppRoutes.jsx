@@ -6,6 +6,7 @@ import { ProtectedRoute } from './ProtectedRoute';
 import { RoleRoute } from './RoleRoute';
 import { ROLES } from '../utils/constants';
 
+const ArchiveAnalyticsPage = lazy(() => import('../pages/ArchiveAnalyticsPage'));
 const ArchiveExplorerPage = lazy(() => import('../pages/ArchiveExplorerPage'));
 const AuthorDashboardPage = lazy(() => import('../pages/AuthorDashboardPage'));
 const CapstoneDetailPage = lazy(() => import('../pages/CapstoneDetailPage'));
@@ -19,6 +20,7 @@ const TermsPrivacyPage = lazy(() => import('../pages/TermsPrivacyPage'));
 
 const ROUTE_TITLES = [
   { match: (p) => p === '/', title: 'Archive Explorer — ArchivIT' },
+  { match: (p) => p === '/analytics', title: 'Research Trends & Topic Gaps — ArchivIT' },
   { match: (p) => p === '/checker', title: 'Proposal Duplicate Checker — ArchivIT' },
   { match: (p) => p === '/submit', title: 'Submit Capstone — ArchivIT' },
   { match: (p) => p.startsWith('/edit/'), title: 'Edit Capstone — ArchivIT' },
@@ -61,6 +63,7 @@ export function AppRoutes() {
 
           <Route element={<ProtectedRoute />}>
             <Route path="/" element={<ArchiveExplorerPage />} />
+            <Route path="/analytics" element={<ArchiveAnalyticsPage />} />
             <Route path="/checker" element={<ProposalCheckerPage />} />
             <Route path="/capstones/:id" element={<CapstoneDetailPage />} />
             <Route path="/submit" element={<SubmitEditCapstonePage />} />

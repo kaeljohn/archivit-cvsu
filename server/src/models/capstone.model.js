@@ -81,6 +81,34 @@ const capstoneSchema = new mongoose.Schema(
       ref: 'User',
       default: null,
     },
+    verifiedAt: {
+      type: Date,
+      default: null,
+    },
+    verificationRemarks: {
+      type: String,
+      trim: true,
+      maxlength: [600, 'Verification remarks cannot exceed 600 characters'],
+      default: '',
+    },
+    accessAuditLogs: {
+      type: [
+        {
+          user: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+          fullName: { type: String, trim: true },
+          email: { type: String, trim: true },
+          role: { type: String, trim: true },
+          action: {
+            type: String,
+            enum: ['FULL_STREAM', 'FRONT_MATTER_PREVIEW'],
+            required: true,
+          },
+          accessedAt: { type: Date, default: Date.now },
+        },
+      ],
+      select: false,
+      default: [],
+    },
     manuscriptStorage: {
       githubFilePath: {
         type: String,

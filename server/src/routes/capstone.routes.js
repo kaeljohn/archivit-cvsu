@@ -27,7 +27,18 @@ router.post(
   similarityController.checkProposalSimilarity
 );
 
+router.get('/action-counts', capstoneController.getActionCounts);
+router.get('/title-check', capstoneController.checkTitleHint);
+router.get('/saved', capstoneController.getSavedCapstones);
+router.get('/analytics', capstoneController.getArchiveAnalytics);
 router.get('/', capstoneController.listCapstones);
+
+router.post(
+  '/:id/bookmark',
+  [param('id').isMongoId().withMessage('Invalid capstone ID')],
+  validateRequest,
+  capstoneController.toggleSavedCapstone
+);
 
 router.get(
   '/:id',

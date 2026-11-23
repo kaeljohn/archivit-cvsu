@@ -47,9 +47,14 @@
 
 | Method | Endpoint | Guard | Payload / Query | Response `data` |
 | :--- | :--- | :--- | :--- | :--- |
-| `POST` | `/capstones/check-similarity` | Verified User | `{ draftTitle, draftAbstract }` | `{ highestScore, matches: [{ capstoneId, title, academicYear, department, similarityPercentage, titleSimilarity, abstractSimilarity }] }` |
-| `GET` | `/capstones` | Verified User | `?keyword=&department=&academicYear=&projectStatus=&verificationStatus=&tags=&page=1&limit=12` | `{ items: [...], pagination: { total, page, limit, totalPages } }` |
-| `GET` | `/capstones/:id` | Verified User | — | `{ capstone, access: { canViewManuscript, canViewRepoUrl, hasPendingRequest } }` |
+| `POST` | `/capstones/check-similarity` | Verified User | `{ draftTitle, draftAbstract }` | `{ highestScore, matches: [{ capstoneId, title, academicYear, department, projectStatus, similarityPercentage, titleSimilarity, abstractSimilarity, semanticSimilarity, matchedKeywords, matchedConcepts }] }` |
+| `GET` | `/capstones/action-counts` | Verified User | — | `{ incomingRequests, pendingCapstones, fallbackRequests }` |
+| `GET` | `/capstones/title-check` | Verified User | `?title=&excludeId=` | `{ matches: [{ _id, title, department, academicYear, verificationStatus, overlapScore }] }` |
+| `GET` | `/capstones/saved` | Verified User | — | `{ items: [...] }` |
+| `POST` | `/capstones/:id/bookmark` | Verified User | — | `{ saved, savedCapstones }` |
+| `GET` | `/capstones/analytics` | Verified User | — | `{ totals, byDepartment, byAcademicYear, byStatus, topTags, recentVerified }` |
+| `GET` | `/capstones` | Verified User | `?keyword=&department=&academicYear=&projectStatus=&verificationStatus=&tags=&sort=newest&page=1&limit=12` | `{ items: [...], pagination: { total, page, limit, totalPages } }` |
+| `GET` | `/capstones/:id` | Verified User | — | `{ capstone, access: { canViewManuscript, hasManuscript, hasPendingRequest } }` |
 | `POST` | `/capstones` | Verified User | `multipart/form-data`: metadata fields (including optional `previewPageLimit` `1..15`) + optional `manuscript` (PDF `<= 15MB`) | `{ capstone }` (`201 Created`) |
 | `PUT` | `/capstones/:id` | Author / Coordinator | `multipart/form-data` or JSON fields (including optional `previewPageLimit`) + optional `manuscript` PDF | `{ capstone }` |
 | `DELETE` | `/capstones/:id` | Author / Coordinator | — | `{ deletedId }` |
@@ -73,6 +78,10 @@
 | Method | Endpoint | Guard | Payload / Query | Response `data` |
 | :--- | :--- | :--- | :--- | :--- |
 | `GET` | `/coordinator/pending-capstones` | Faculty / Coordinator | `?department=&page=1&limit=20` | `{ items: [...], total }` |
-| `PATCH` | `/coordinator/capstones/:id/verify` | Faculty / Coordinator | `{ verificationStatus: "Verified" | "Rejected" }` | `{ capstone }` |
+| `PATCH` | `/coordinator/capstones/batch-verify` | Faculty / Coordinator | `{ ids: string[], verificationStatus: "Verified" | "Rejected", remarks?: string }` | `{ modifiedCount }` |
+| `PATCH` | `/coordinator/capstones/:id/verify` | Faculty / Coordinator | `{ verificationStatus: "Verified" | "Rejected", remarks?: string }` | `{ capstone }` |
 | `GET` | `/coordinator/fallback-requests` | Faculty / Coordinator | `?academicYear=` | `{ requests: [...] }` |
+| `GET` | `/coordinator/audit-logs` | Faculty / Coordinator | `?limit=25` | `{ logs: [...] }` |
+| `GET` | `/coordinator/users` | Coordinator | `?search=&role=&isVerified=&page=1&limit=20` | `{ items: [...], pagination: { total, page, limit, totalPages } }` |
+| `PATCH` | `/coordinator/users/:userId/verify` | Coordinator | — | `{ user }` |
 | `PATCH` | `/coordinator/users/:userId/role` | Coordinator | `{ role: "Student" | "Faculty" | "Coordinator" }` | `{ user }` |

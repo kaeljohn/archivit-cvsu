@@ -1,12 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { AlertCircle, CheckCircle2, ChevronDown, ChevronUp, FileUp, Save, Trash2 } from 'lucide-react';
-import { createCapstone, fetchCapstoneById, updateCapstone } from '../api/capstone.api';
+import {
+  checkTitleHint,
+  createCapstone,
+  fetchCapstoneById,
+  updateCapstone,
+} from '../api/capstone.api';
 import { extractApiError } from '../api/axiosInstance';
+import { AuthorChipInput } from '../components/AuthorChipInput';
 import { FeedbackModal } from '../components/FeedbackModal';
 import { PdfPagePreview } from '../components/PdfPagePreview';
 import { PrivacyPolicyModal } from '../components/PrivacyPolicyModal';
 import { TagChipInput } from '../components/TagChipInput';
+import { useDebounce } from '../hooks/useDebounce';
 import {
   DEPARTMENTS,
   MAX_PDF_SIZE_MB,
@@ -19,14 +26,15 @@ import { isValidAcademicYear, validatePdfFile } from '../utils/validators';
 export default function SubmitEditCapstonePage() {
   const { id } = useParams();
   const isEditing = Boolean(id);
+  const location = useLocation();
   const navigate = useNavigate();
   const alertRef = useRef(null);
   const fileInputRef = useRef(null);
 
-  const [form, setForm] = useState({
-    title: '',
-    abstract: '',
-    authorsText: '',
+  const [form, setForm] = useState(() => ({
+    title: !isEditing ? location.state?.prefillTitle || '' : '',
+    abstract: !isEditing ? location.state?.prefillAbstract || '' : '',
+    authors: [],
     adviser: '',
     department: DEPARTMENTS[0],
     academicYear: '2026-2027',
@@ -37,7 +45,10 @@ export default function SubmitEditCapstonePage() {
     githubRepoUrl: '',
     coAuthorsAndAdviserConsented: false,
     privacyPolicyAccepted: false,
-  });
+  }));
+
+  const [titleHints, setTitleHints] = useState([]);
+  const debouncedTitle = useDebounce(form.title, 450);
 
   const [manuscriptFile, setManuscriptFile] = useState(null);
   const [pdfMeta, setPdfMeta] = useState(null);
@@ -70,7 +81,7 @@ export default function SubmitEditCapstonePage() {
         setForm({
           title: cap.title || '',
           abstract: cap.abstract || '',
-          authorsText: (cap.authors || []).join(', '),
+          authors: Array.isArray(cap.authors) ? cap.authors : [],
           adviser: cap.adviser || '',
           department: cap.department || DEPARTMENTS[0],
           academicYear: cap.academicYear || '2026-2027',
@@ -94,6 +105,26 @@ export default function SubmitEditCapstonePage() {
       active = false;
     };
   }, [id, isEditing]);
+
+  useEffect(() => {
+    const trimmed = debouncedTitle.trim();
+    if (trimmed.length < 5) {
+      return undefined;
+    }
+    let active = true;
+    checkTitleHint(trimmed, isEditing ? id : undefined)
+      .then((res) => {
+        if (active) setTitleHints(res?.data?.matches || []);
+      })
+      .catch(() => {
+        if (active) setTitleHints([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [debouncedTitle, isEditing, id]);
+
+  const visibleTitleHints = debouncedTitle.trim().length >= 5 ? titleHints : [];
 
   function showError(message) {
     setError(message);
@@ -180,6 +211,11 @@ export default function SubmitEditCapstonePage() {
       return;
     }
 
+    if (form.authors.length === 0) {
+      showError('Please add at least one author.');
+      return;
+    }
+
     if (!isEditing && (!form.coAuthorsAndAdviserConsented || !form.privacyPolicyAccepted)) {
       showError('Both legal attestation checkboxes are required before submitting.');
       return;
@@ -188,7 +224,7 @@ export default function SubmitEditCapstonePage() {
     const payload = new FormData();
     payload.append('title', form.title.trim());
     payload.append('abstract', form.abstract.trim());
-    payload.append('authors', form.authorsText);
+    payload.append('authors', JSON.stringify(form.authors));
     payload.append('adviser', form.adviser.trim());
     payload.append('department', form.department);
     payload.append('academicYear', form.academicYear.trim());
@@ -259,7 +295,11 @@ export default function SubmitEditCapstonePage() {
         </div>
       </div>
 
-      <form className="page-stack" onSubmit={handleSubmit} noValidate>
+      <form
+        className="page-stack"
+        onSubmit={(e) => e.preventDefault()}
+        noValidate
+      >
         {error && (
           <div ref={alertRef} tabIndex={-1} className="alert alert-error" role="alert">
             <AlertCircle size={16} aria-hidden="true" />
@@ -437,17 +477,34 @@ export default function SubmitEditCapstonePage() {
             />
           </label>
 
+          {visibleTitleHints.length > 0 && (
+            <div className="alert alert-warning" role="status">
+              <div>
+                <strong>Similar existing title(s) detected:</strong>
+                <ul className="title-hint-list mt-1">
+                  {visibleTitleHints.map((hint) => (
+                    <li key={hint._id}>
+                      <Link to={`/capstones/${hint._id}`} target="_blank" rel="noreferrer">
+                        {hint.title}
+                      </Link>{' '}
+                      <span className="muted mono-metric">
+                        ({hint.department} · AY {hint.academicYear})
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          )}
+
           <div className="form-row">
-            <label className="field">
-              <span>Authors (comma-separated)</span>
-              <input
-                type="text"
-                value={form.authorsText}
-                onChange={(e) => updateField('authorsText', e.target.value)}
-                placeholder="Tipora, Altcre E., Palines, Michael John"
-                required
+            <div className="field">
+              <span>Authors</span>
+              <AuthorChipInput
+                authors={form.authors}
+                onChange={(nextAuthors) => updateField('authors', nextAuthors)}
               />
-            </label>
+            </div>
 
             <label className="field">
               <span>Adviser</span>
@@ -572,7 +629,12 @@ export default function SubmitEditCapstonePage() {
           </label>
 
           <div>
-            <button type="submit" className="btn btn-primary" disabled={submitting || extractingPdf}>
+            <button
+              type="button"
+              onClick={handleSubmit}
+              className="btn btn-primary"
+              disabled={submitting || extractingPdf}
+            >
               <Save size={16} aria-hidden="true" />
               <span>{submitting ? 'Saving...' : isEditing ? 'Update Capstone' : 'Submit Capstone'}</span>
             </button>

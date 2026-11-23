@@ -69,4 +69,22 @@ describe('Text Normalizer & TF-IDF Similarity Engine', () => {
     const result = scoreDraftAgainstCorpus('Any Title', 'Any sufficiently long abstract text.', []);
     expect(result).toEqual({ highestScore: 0, matches: [] });
   });
+
+  test('detects paraphrased semantic concept matches and explains shared concepts/keywords', () => {
+    const result = scoreDraftAgainstCorpus(
+      'Automated Plant Watering Controller Using Wireless Sensors',
+      'A microcontroller-based farm crop watering platform that reads ambient humidity and soil conditions via wireless sensor nodes.',
+      sampleCorpus,
+      { minScore: 5 }
+    );
+
+    expect(result.matches.length).toBeGreaterThanOrEqual(1);
+    const agriMatch = result.matches.find((m) => m.capstoneId === 'cap-2');
+    expect(agriMatch).toBeDefined();
+    expect(agriMatch.semanticSimilarity).toBeGreaterThan(20);
+    expect(agriMatch.matchedConcepts).toEqual(
+      expect.arrayContaining(['Smart Agriculture & Irrigation', 'IoT & Sensor Telemetry'])
+    );
+    expect(Array.isArray(agriMatch.matchedKeywords)).toBe(true);
+  });
 });

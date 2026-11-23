@@ -1,5 +1,32 @@
 import axiosInstance from './axiosInstance';
 
+export async function fetchActionCounts() {
+  const { data } = await axiosInstance.get('/capstones/action-counts');
+  return data;
+}
+
+export async function checkTitleHint(title, excludeId) {
+  const { data } = await axiosInstance.get('/capstones/title-check', {
+    params: { title, excludeId: excludeId || undefined },
+  });
+  return data;
+}
+
+export async function fetchSavedCapstones() {
+  const { data } = await axiosInstance.get('/capstones/saved');
+  return data;
+}
+
+export async function toggleSavedCapstone(id) {
+  const { data } = await axiosInstance.post(`/capstones/${id}/bookmark`);
+  return data;
+}
+
+export async function fetchArchiveAnalytics() {
+  const { data } = await axiosInstance.get('/capstones/analytics');
+  return data;
+}
+
 export async function fetchCapstones(params = {}) {
   const { data } = await axiosInstance.get('/capstones', { params });
   return data;
