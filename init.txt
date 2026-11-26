@@ -1,2 +1,75 @@
-npm run dev:server
+# ArchivIT — Presentation Laptop Setup & Run Commands
+# ==================================================
+# Prerequisites on the presentation laptop:
+#   - Node.js (v20+)
+#   - Local MongoDB Community Server running on 127.0.0.1:27017
+#     (Check on Windows PowerShell: Get-Service MongoDB)
+
+
+# --------------------------------------------------
+# 1. ONE-TIME SETUP AFTER CLONING THE REPO
+# --------------------------------------------------
+
+# Install backend dependencies
+npm --prefix server install
+
+# Install frontend dependencies
+npm --prefix client install
+
+# Create server/.env from template (PowerShell)
+Copy-Item server\.env.example server\.env
+# -> Open server/.env and set:
+#    - OFFLINE_MODE=true (for presentation day)
+#    - JWT_SECRET=<any 64-char random hex string>
+#    - MONGO_URI_LOCAL=mongodb://127.0.0.1:27017/archivit_cvsu
+#    (If syncing from Atlas/GitHub in Step 2A, also fill MONGO_URI, GITHUB_PAT, GITHUB_VAULT_OWNER)
+
+
+# --------------------------------------------------
+# 2. POPULATE LOCAL OFFLINE DATABASE & PDF VAULT
+# --------------------------------------------------
+
+# OPTION A — Mirror your existing Atlas DB & GitHub PDFs (run while laptop still has internet):
+npm run offline:sync
+npm run seed:coordinators:offline
+
+# OPTION B — Fresh sample data without Atlas/GitHub (works 100% offline):
+npm run seed:coordinators:offline
+npm run seed:capstones:offline
+
+
+# --------------------------------------------------
+# 3. RUN DURING OFFLINE PRESENTATION (2 TERMINALS)
+# --------------------------------------------------
+
+# Terminal 1: Start Express API in Offline Mode (local MongoDB + local disk PDF vault + offline OTP)
+npm run dev:server:offline
+# (Or without nodemon auto-reload: npm run start:server:offline)
+
+# Terminal 2: Start Vite React frontend (http://localhost:5173)
 npm run dev:client
+
+# Optional health check (verify "mode": "offline" and "database": "connected"):
+# Open http://localhost:5000/api/v1/health in browser
+
+
+# --------------------------------------------------
+# 4. NORMAL ONLINE MODE & VERIFICATION COMMANDS
+# --------------------------------------------------
+
+# Start Express API in normal online mode (uses MONGO_URI & GitHub vault unless OFFLINE_MODE=true in server/.env)
+npm run dev:server
+
+# Run backend Jest tests
+npm --prefix server test
+
+# Lint and production-build frontend
+npm --prefix client run lint
+npm --prefix client run build
+
+
+# --------------------------------------------------
+# 5. DEFAULT SEEDED ACCOUNTS (FROM seedCoordinators.js)
+# --------------------------------------------------
+# Coordinator : railey.acosta@cvsu.edu.ph  (ID: FAC-2026-001) | Pass: CvsuCoord#2026!
+# Faculty     : ceit.adviser@cvsu.edu.ph   (ID: FAC-2026-002) | Pass: CvsuFaculty#2026!

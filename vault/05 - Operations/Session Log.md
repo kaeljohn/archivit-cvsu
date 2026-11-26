@@ -74,3 +74,17 @@ Parent: [[00 - Home (MOC)]]
   - Added `HighlightText.jsx` for warm CvSU brass (`--cvsu-brass-soft`/`--cvsu-brass-ink`) keyword highlighting on `CapstoneCard.jsx`.
   - Added aligned card footers with public governance reading cues (`Full Text Open`, `Preview · Request Access`), activated `--cvsu-brass` accents on saved bookmarks and dossier seal framing, and added `@media print` + **Print Dossier** button on `CapstoneDetailPage.jsx`.
   - Added non-blocking `ToastContext.jsx` / `useToast.js` micro-toasts across bookmarking, link/citation copying, bibliography export, and CSV export, plus tightened `1280px` single-row navbar spacing and `keyup` `/` search focusing.
+
+## 2026-11-26 — Offline Presentation Mode & Local MongoDB Integration
+- **Local MongoDB & Offline Config (`server/src/config/env.config.js`, `db.config.js`):**
+  - Added `OFFLINE_MODE` (via `OFFLINE_MODE=true` or `--offline` CLI flag), `MONGO_URI_LOCAL` (`mongodb://127.0.0.1:27017/archivit_cvsu`), and `LOCAL_VAULT_DIR` (`server/storage/vault/`).
+  - Updated `validateRuntimeEnv()` and `connectDB()` to switch cleanly to local MongoDB in offline mode without requiring cloud `MONGO_URI`.
+- **Local Manuscript Vault & Offline OTP (`githubVault.service.js`, `email.service.js`, `auth.controller.js`, `RegisterPage.jsx`):**
+  - Added local disk storage backend in `githubVault.service.js` with path-traversal protection and SHA-1 digests so PDF upload, preview truncation, streaming, editing, and deletion work offline.
+  - Updated `email.service.js` to bypass SMTP when `OFFLINE_MODE=true`, and surfaced `offlineOtp` in non-production offline registration/resend responses for live demo convenience.
+  - Updated `GET /api/v1/health` to report active `mode` (`offline` / `online`) and `database` connection status.
+- **Sync & Seed Tooling (`syncToOffline.js`, `package.json`, `server/tests/offline.test.js`):**
+  - Created `npm run offline:sync` to mirror Atlas collections (`users`, `capstones`, `accessrequests`) and GitHub manuscript PDFs into local MongoDB + `server/storage/vault/`, plus `dev:server:offline`, `start:server:offline`, `seed:coordinators:offline`, and `seed:capstones:offline`.
+  - Synced existing Atlas records + 3 PDFs into local MongoDB, seeded staff accounts offline, and added `server/tests/offline.test.js`.
+- **Auth Route Redirect Fix (`AuthShell.jsx`):**
+  - Added an authenticated-session guard in `AuthShell.jsx` so verified users with an active `HttpOnly` JWT session are redirected away from `/login` and `/register` (and waited on `loading` before rendering the auth form), eliminating the state where `/login` rendered alongside an authenticated navbar.

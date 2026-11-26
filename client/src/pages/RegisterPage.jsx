@@ -66,15 +66,17 @@ export default function RegisterPage() {
         ...form,
         email: form.email.trim().toLowerCase(),
       });
-      const msg =
+      const offlineOtp = res?.data?.offlineOtp;
+      const baseMsg =
         res?.message || 'Registration successful! Enter the 6-digit OTP sent to your CvSU email.';
+      const msg = offlineOtp ? `${baseMsg} Offline OTP: ${offlineOtp}` : baseMsg;
       setStatusMessage(msg);
       setStep('verify');
       setResendCooldown(60);
       setFeedback({
         open: true,
         tone: 'success',
-        title: 'Verification Code Sent',
+        title: offlineOtp ? 'Offline Verification Code Ready' : 'Verification Code Sent',
         message: msg,
         redirectToLogin: false,
       });
@@ -116,13 +118,15 @@ export default function RegisterPage() {
       const res = await resendVerificationOtp({
         email: form.email.trim().toLowerCase(),
       });
-      const msg = res?.message || 'A fresh OTP has been sent to your CvSU email.';
+      const offlineOtp = res?.data?.offlineOtp;
+      const baseMsg = res?.message || 'A fresh OTP has been sent to your CvSU email.';
+      const msg = offlineOtp ? `${baseMsg} Offline OTP: ${offlineOtp}` : baseMsg;
       setStatusMessage(msg);
       setResendCooldown(60);
       setFeedback({
         open: true,
         tone: 'success',
-        title: 'OTP Re-Dispatched',
+        title: offlineOtp ? 'Offline OTP Ready' : 'OTP Re-Dispatched',
         message: msg,
         redirectToLogin: false,
       });

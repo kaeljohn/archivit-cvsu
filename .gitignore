@@ -34,3 +34,6 @@ vault/.obsidian/workspace-mobile.json
 
 # Local agent skills
 .agents/
+
+# Offline local manuscript vault storage
+server/storage/

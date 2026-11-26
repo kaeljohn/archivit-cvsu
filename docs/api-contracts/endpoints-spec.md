@@ -26,7 +26,7 @@
 
 ## 1. Health Check
 - `GET /api/v1/health` (Public)
-  - `200 OK`: `{ status: "ok", service: "archivit-server", timestamp }`
+  - `200 OK`: `{ status: "ok", service: "archivit-server", mode: "online" | "offline", database: "connected" | "disconnected", timestamp }`
 
 ---
 

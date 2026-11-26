@@ -6,11 +6,12 @@ const { getMailerTransporter } = require('../config/mailer.config');
  * Falls back to console logging in development when SMTP credentials are absent.
  */
 async function sendVerificationOtpEmail({ to, fullName, otp }) {
-  if (!env.SMTP_USER || !env.SMTP_PASS) {
+  if (env.OFFLINE_MODE || !env.SMTP_USER || !env.SMTP_PASS) {
     if (env.NODE_ENV !== 'test') {
-      console.log(`[EmailService:DEV] Verification OTP for ${to}: ${otp}`);
+      const modeTag = env.OFFLINE_MODE ? 'OFFLINE' : 'DEV';
+      console.log(`[EmailService:${modeTag}] Verification OTP for ${to}: ${otp}`);
     }
-    return { mocked: true };
+    return { mocked: true, offline: env.OFFLINE_MODE };
   }
 
   const transporter = getMailerTransporter();
@@ -27,13 +28,14 @@ async function sendVerificationOtpEmail({ to, fullName, otp }) {
  * Notifies an author or coordinator of a new manuscript access request.
  */
 async function sendAccessRequestNotification({ to, capstoneTitle, requesterName, purpose }) {
-  if (!env.SMTP_USER || !env.SMTP_PASS) {
+  if (env.OFFLINE_MODE || !env.SMTP_USER || !env.SMTP_PASS) {
     if (env.NODE_ENV !== 'test') {
+      const modeTag = env.OFFLINE_MODE ? 'OFFLINE' : 'DEV';
       console.log(
-        `[EmailService:DEV] Access request notification to ${to} for "${capstoneTitle}" by ${requesterName}`
+        `[EmailService:${modeTag}] Access request notification to ${to} for "${capstoneTitle}" by ${requesterName}`
       );
     }
-    return { mocked: true };
+    return { mocked: true, offline: env.OFFLINE_MODE };
   }
 
   const transporter = getMailerTransporter();

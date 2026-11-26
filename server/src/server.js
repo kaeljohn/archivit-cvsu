@@ -14,7 +14,8 @@ async function bootstrap() {
   await connectDB();
 
   server = app.listen(env.PORT, () => {
-    console.log(`[Server] ArchivIT API listening on port ${env.PORT} (${env.NODE_ENV})`);
+    const modeLabel = env.OFFLINE_MODE ? 'OFFLINE MODE' : 'ONLINE MODE';
+    console.log(`[Server] ArchivIT API listening on port ${env.PORT} (${env.NODE_ENV}, ${modeLabel})`);
   });
 }
 

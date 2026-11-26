@@ -5,11 +5,16 @@
   "description": "ArchivIT: Centralized Capstone Repository, Duplicate-Prevention, and Access-Controlled Archiving Portal for Cavite State University",
   "scripts": {
     "dev:server": "npm --prefix server run dev",
+    "dev:server:offline": "npm --prefix server run dev:offline",
     "dev:client": "npm --prefix client run dev",
     "start:server": "npm --prefix server start",
+    "start:server:offline": "npm --prefix server run start:offline",
     "build:client": "npm --prefix client run build",
     "test:server": "npm --prefix server test",
     "seed:coordinators": "npm --prefix server run seed:coordinators",
-    "seed:capstones": "npm --prefix server run seed:capstones"
+    "seed:coordinators:offline": "npm --prefix server run seed:coordinators:offline",
+    "seed:capstones": "npm --prefix server run seed:capstones",
+    "seed:capstones:offline": "npm --prefix server run seed:capstones:offline",
+    "offline:sync": "npm --prefix server run offline:sync"
   }
 }
