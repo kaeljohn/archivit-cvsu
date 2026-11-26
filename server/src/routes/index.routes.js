@@ -1,4 +1,6 @@
 const express = require('express');
+const mongoose = require('mongoose');
+const { env } = require('../config/env.config');
 const ApiResponse = require('../utils/ApiResponse');
 const authRoutes = require('./auth.routes');
 const capstoneRoutes = require('./capstone.routes');
@@ -14,6 +16,8 @@ router.get('/health', (req, res) => {
       {
         status: 'ok',
         service: 'archivit-server',
+        mode: env.OFFLINE_MODE ? 'offline' : 'online',
+        database: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected',
         timestamp: new Date().toISOString(),
       },
       'ArchivIT API is running.'

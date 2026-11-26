@@ -1,3 +1,4 @@
+const { env } = require('../config/env.config');
 const User = require('../models/user.model');
 const ApiError = require('../utils/ApiError');
 const ApiResponse = require('../utils/ApiResponse');
@@ -68,13 +69,20 @@ const register = asyncHandler(async (req, res) => {
     throw err;
   }
 
+  const includeOfflineOtp = env.OFFLINE_MODE && env.NODE_ENV !== 'production';
+
   return res
     .status(201)
     .json(
       new ApiResponse(
         201,
-        { user: sanitizeUser(user) },
-        'Registration successful. Please verify your @cvsu.edu.ph email using the OTP sent.'
+        {
+          user: sanitizeUser(user),
+          ...(includeOfflineOtp ? { offlineOtp: otp } : {}),
+        },
+        includeOfflineOtp
+          ? 'Registration successful (Offline Mode). Use the displayed OTP to verify your account.'
+          : 'Registration successful. Please verify your @cvsu.edu.ph email using the OTP sent.'
       )
     );
 });
@@ -178,9 +186,22 @@ const resendOtp = asyncHandler(async (req, res) => {
     otp,
   });
 
+  const includeOfflineOtp = env.OFFLINE_MODE && env.NODE_ENV !== 'production';
+
   return res
     .status(200)
-    .json(new ApiResponse(200, { sent: true }, 'A fresh verification OTP has been dispatched.'));
+    .json(
+      new ApiResponse(
+        200,
+        {
+          sent: true,
+          ...(includeOfflineOtp ? { offlineOtp: otp } : {}),
+        },
+        includeOfflineOtp
+          ? 'A fresh offline verification OTP has been generated.'
+          : 'A fresh verification OTP has been dispatched.'
+      )
+    );
 });
 
 const getCurrentUser = asyncHandler(async (req, res) => {

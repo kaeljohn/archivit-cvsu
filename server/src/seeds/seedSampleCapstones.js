@@ -171,7 +171,8 @@ async function seedSampleCapstones() {
       });
     }
 
-    const canUploadToVault = Boolean(env.GITHUB_PAT && env.GITHUB_VAULT_OWNER);
+    const canUploadToVault =
+      env.OFFLINE_MODE || Boolean(env.GITHUB_PAT && env.GITHUB_VAULT_OWNER);
 
     for (const item of SAMPLE_CAPSTONES) {
       let doc = await Capstone.findOne({ title: item.title }).select(

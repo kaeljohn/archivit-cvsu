@@ -8,10 +8,15 @@
   },
   "scripts": {
     "start": "node src/server.js",
+    "start:offline": "node src/server.js --offline",
     "dev": "nodemon src/server.js",
+    "dev:offline": "nodemon src/server.js --offline",
     "test": "jest --runInBand",
     "seed:coordinators": "node src/seeds/seedCoordinators.js",
-    "seed:capstones": "node src/seeds/seedSampleCapstones.js"
+    "seed:coordinators:offline": "node src/seeds/seedCoordinators.js --offline",
+    "seed:capstones": "node src/seeds/seedSampleCapstones.js",
+    "seed:capstones:offline": "node src/seeds/seedSampleCapstones.js --offline",
+    "offline:sync": "node src/seeds/syncToOffline.js"
   },
   "keywords": [],
   "author": "",

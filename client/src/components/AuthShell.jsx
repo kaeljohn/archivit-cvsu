@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
-import { NavLink, Outlet } from 'react-router-dom';
+import { Navigate, NavLink, Outlet, useLocation } from 'react-router-dom';
+import { useAuth } from '../hooks/useAuth';
 
 function AuthFormFallback() {
   return (
@@ -12,6 +13,30 @@ function AuthFormFallback() {
 }
 
 export function AuthShell() {
+  const { isAuthenticated, isVerified, loading } = useAuth();
+  const location = useLocation();
+
+  if (loading) {
+    return (
+      <section className="container auth-page-wrap">
+        <div className="auth-split-shell">
+          <div className="auth-form-panel">
+            <AuthFormFallback />
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  if (isAuthenticated && isVerified) {
+    const requestedPath = location.state?.from?.pathname;
+    const redirectTo =
+      requestedPath && requestedPath !== '/login' && requestedPath !== '/register'
+        ? requestedPath
+        : '/';
+    return <Navigate to={redirectTo} replace />;
+  }
+
   return (
     <section className="container auth-page-wrap">
       <div className="auth-split-shell">

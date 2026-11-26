@@ -48,3 +48,21 @@ Centralized Capstone Repository, Duplicate-Prevention Engine, and Access-Control
    npm --prefix client run lint
    npm --prefix client run build
    ```
+
+---
+
+## Offline Presentation Mode (No Internet Required)
+
+When presenting without internet access, ArchivIT can run entirely against a local MongoDB instance (`mongodb://127.0.0.1:27017/archivit_cvsu`), a local disk manuscript vault (`server/storage/vault/`), and local OTP display/console logging:
+
+1. **Sync cloud data & PDFs into local MongoDB (while online before the presentation):**
+   ```bash
+   npm run offline:sync
+   npm run seed:coordinators:offline
+   ```
+   *(Or seed fresh local sample data anytime offline with `npm run seed:coordinators:offline` and `npm run seed:capstones:offline`.)*
+2. **Start the backend in Offline Mode:**
+   ```bash
+   npm run dev:server:offline   # or set OFFLINE_MODE=true in server/.env
+   npm run dev:client
+   ```
