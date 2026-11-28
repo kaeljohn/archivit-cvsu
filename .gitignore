@@ -28,14 +28,14 @@ yarn-error.log*
 Thumbs.db
 *.swp
 
-# Obsidian personal workspace state (keep vault notes & graph config tracked)
-vault/.obsidian/workspace.json
-vault/.obsidian/workspace-mobile.json
-.obsidian
+# Obsidian workspace & vault
+.obsidian/
+vault/
 
-# Local agent skills
+# Local agent skills, instructions & design system
 .agents/
 AGENTS.md
+design-system/archivit/
 
 # Offline local manuscript vault storage
 server/storage/
