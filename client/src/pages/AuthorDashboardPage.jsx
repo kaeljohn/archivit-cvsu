@@ -110,7 +110,7 @@ export default function AuthorDashboardPage() {
       await deleteCapstone(deleteTarget._id);
       const deletedTitle = deleteTarget.title;
       setDeleteTarget(null);
-      await loadDashboard();
+      await Promise.all([loadDashboard(), refreshActionCounts()]);
       setFeedback({
         open: true,
         tone: 'success',
