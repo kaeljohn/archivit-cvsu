@@ -238,7 +238,7 @@ export default function CoordinatorPortalPage() {
   async function handleExportArchiveCsv() {
     setExportingCsv(true);
     try {
-      const res = await fetchCapstones({ limit: 50 });
+      const res = await fetchCapstones({ verificationStatus: 'Verified', limit: 50 });
       const items = res?.data?.items || [];
       const csvCell = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
       const header = ['Title', 'Authors', 'Adviser', 'Department', 'Academic Year', 'Status', 'Visibility', 'Tags'];

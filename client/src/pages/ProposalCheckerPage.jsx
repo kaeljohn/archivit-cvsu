@@ -39,9 +39,11 @@ export default function ProposalCheckerPage() {
         const cleanName = file.name.replace(/\.pdf$/i, '').replace(/[-_]+/g, ' ').trim();
         if (cleanName.length >= 5) setDraftTitle(cleanName);
       }
-      if (extracted.abstract) {
-        setDraftAbstract(extracted.abstract);
-        setPdfNotice(`Extracted abstract (${extracted.abstract.length} chars) from "${file.name}".`);
+      if (extracted.extractedAbstract) {
+        setDraftAbstract(extracted.extractedAbstract);
+        setPdfNotice(
+          `Extracted abstract (${extracted.extractedAbstract.length} chars) from "${file.name}".`
+        );
       } else {
         setPdfNotice(`Loaded "${file.name}", but no selectable abstract text was found — paste abstract manually.`);
       }
